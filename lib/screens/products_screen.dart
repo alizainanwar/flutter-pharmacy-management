@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import '../controllers/inventory_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/product_tile.dart';
+import 'add_product_screen.dart';
+import 'product_detail_screen.dart';
 
 class ProductsScreen extends StatelessWidget {
   const ProductsScreen({super.key});
@@ -12,12 +14,24 @@ class ProductsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final inventory = Get.find<InventoryController>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Products')),
+      appBar: AppBar(
+        title: const Text('Products'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            tooltip: 'Add product',
+            onPressed: () => Get.to(() => AddProductScreen()),
+          ),
+        ],
+      ),
       body: Obx(() {
-        if (inventory.isLoading.value && inventory.products.isEmpty) {
+        // Read the observables first, then pass plain values down.
+        final isLoading = inventory.isLoading.value;
+        final items = inventory.products.toList();
+        if (isLoading && items.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (inventory.products.isEmpty) {
+        if (items.isEmpty) {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(24),
@@ -39,7 +53,7 @@ class ProductsScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Products added in Supabase will show up here.',
+                    'Tap + to add your first product.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppTheme.muted),
                   ),
@@ -49,11 +63,18 @@ class ProductsScreen extends StatelessWidget {
           );
         }
         return RefreshIndicator(
-          onRefresh: inventory.loadProducts,
+          onRefresh: inventory.refreshAll,
           child: ListView.builder(
-            itemCount: inventory.products.length,
+            itemCount: items.length,
             itemBuilder: (context, index) {
-              return ProductTile(product: inventory.products[index]);
+              final product = items[index];
+              return ProductTile(
+                product: product,
+                onTap: () {
+                  inventory.loadMovements();
+                  Get.to(() => ProductDetailScreen(product: product));
+                },
+              );
             },
           ),
         );

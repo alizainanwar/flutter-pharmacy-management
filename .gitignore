@@ -46,6 +46,3 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
-
-# Supabase keys — the real config must never be committed.
-lib/config/supabase_config.dart

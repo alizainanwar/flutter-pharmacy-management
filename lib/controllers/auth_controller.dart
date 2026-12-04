@@ -25,6 +25,16 @@ class AuthController extends GetxController {
 
   String get displayRole => role.value ?? 'staff';
 
+  /// Name shown as the seller on a sale: the profile name, or the
+  /// email prefix when no name is saved yet.
+  String get sellerName {
+    final name = displayName.value;
+    if (name != null && name.isNotEmpty) return name;
+    final email = user.value?.email ?? '';
+    if (email.contains('@')) return email.split('@').first;
+    return 'Staff';
+  }
+
   @override
   void onInit() {
     super.onInit();

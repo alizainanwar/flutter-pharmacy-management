@@ -5,8 +5,9 @@ import '../theme/app_theme.dart';
 
 class ProductTile extends StatelessWidget {
   final Product product;
+  final VoidCallback? onTap;
 
-  const ProductTile({super.key, required this.product});
+  const ProductTile({super.key, required this.product, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +20,7 @@ class ProductTile extends StatelessWidget {
         side: BorderSide(color: Colors.grey.shade200),
       ),
       child: ListTile(
+        onTap: onTap,
         leading: const CircleAvatar(
           backgroundColor: AppTheme.tealSoft,
           child: Icon(Icons.medication, color: AppTheme.teal),

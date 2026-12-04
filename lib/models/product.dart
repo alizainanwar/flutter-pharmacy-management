@@ -28,6 +28,30 @@ class Product {
 
   bool get isLowStock => stockQuantity <= minStock;
 
+  Product copyWith({
+    String? id,
+    String? name,
+    String? category,
+    String? unit,
+    double? costPrice,
+    double? sellPrice,
+    int? stockQuantity,
+    int? minStock,
+    String? supplier,
+  }) {
+    return Product(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      category: category ?? this.category,
+      unit: unit ?? this.unit,
+      costPrice: costPrice ?? this.costPrice,
+      sellPrice: sellPrice ?? this.sellPrice,
+      stockQuantity: stockQuantity ?? this.stockQuantity,
+      minStock: minStock ?? this.minStock,
+      supplier: supplier ?? this.supplier,
+    );
+  }
+
   factory Product.fromMap(Map<String, dynamic> map) {
     return Product(
       id: map['id']?.toString() ?? '',

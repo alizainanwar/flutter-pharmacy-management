@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:flutter_pharmacy_management/controllers/inventory_controller.dart';
 import 'package:flutter_pharmacy_management/models/invoice.dart';
 import 'package:flutter_pharmacy_management/models/product.dart';
 import 'package:flutter_pharmacy_management/models/stock_movement.dart';
@@ -34,6 +35,47 @@ void main() {
       expect(product.isLowStock, isTrue);
     });
 
+    test('copyWith changes only the given fields', () {
+      const product = Product(
+        id: 'p4',
+        name: 'Panadol',
+        stockQuantity: 50,
+        minStock: 10,
+      );
+      final updated = product.copyWith(stockQuantity: 30);
+      expect(updated.stockQuantity, 30);
+      expect(updated.name, 'Panadol');
+      expect(updated.minStock, 10);
+      expect(updated.isLowStock, isFalse);
+      expect(product.stockQuantity, 50);
+    });
+  });
+
+  group('computeOnHandStock', () {
+    const product = Product(id: 'p1', name: 'Panadol', stockQuantity: 50);
+
+    test('adds ins and subtracts outs and transfers', () {
+      final movements = [
+        const StockMovement(id: 'm1', productId: 'p1', type: 'in', quantity: 20),
+        const StockMovement(id: 'm2', productId: 'p1', type: 'out', quantity: 5),
+        const StockMovement(
+          id: 'm3',
+          productId: 'p1',
+          type: 'transfer',
+          quantity: 3,
+        ),
+        // Another product's movements must not count.
+        const StockMovement(id: 'm4', productId: 'p2', type: 'in', quantity: 99),
+      ];
+      expect(computeOnHandStock(product, movements), 12);
+    });
+
+    test('falls back to stored stock when there are no movements', () {
+      expect(computeOnHandStock(product, const []), 50);
+    });
+  });
+
+  group('Product toJson', () {
     test('toJson round-trips the stored columns', () {
       const product = Product(
         id: 'p3',

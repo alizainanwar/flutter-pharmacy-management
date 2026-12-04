@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_pharmacy_management/models/product.dart';
+import 'package:flutter_pharmacy_management/models/stock_movement.dart';
 import 'package:flutter_pharmacy_management/widgets/app_button.dart';
+import 'package:flutter_pharmacy_management/widgets/movement_tile.dart';
+import 'package:flutter_pharmacy_management/widgets/price_field.dart';
 import 'package:flutter_pharmacy_management/widgets/product_tile.dart';
 
 void main() {
@@ -62,5 +65,68 @@ void main() {
     expect(find.text('Login'), findsOneWidget);
     await tester.tap(find.text('Login'));
     expect(pressed, isTrue);
+  });
+
+  testWidgets('MovementTile shows a stock-in row with supplier', (
+    tester,
+  ) async {
+    const movement = StockMovement(
+      id: 'm1',
+      productId: 'p1',
+      type: 'in',
+      quantity: 20,
+      price: 100,
+      supplier: 'ABC Pharma',
+      createdAt: null,
+    );
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: MovementTile(movement: movement)),
+      ),
+    );
+    expect(find.textContaining('Stock in'), findsOneWidget);
+    expect(find.textContaining('Qty 20'), findsOneWidget);
+    expect(find.textContaining('ABC Pharma'), findsOneWidget);
+    expect(find.textContaining('Rs 100'), findsOneWidget);
+  });
+
+  testWidgets('MovementTile shows a sale with the seller name', (
+    tester,
+  ) async {
+    const movement = StockMovement(
+      id: 'm2',
+      productId: 'p1',
+      type: 'out',
+      quantity: 5,
+      price: 150,
+      soldBy: 'Ali Zain Anwar',
+      note: 'Sale to Shop A',
+    );
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: MovementTile(movement: movement)),
+      ),
+    );
+    expect(find.textContaining('Sale • Qty 5'), findsOneWidget);
+    expect(find.textContaining('Qty 5'), findsOneWidget);
+    expect(find.textContaining('Ali Zain Anwar'), findsOneWidget);
+    expect(find.textContaining('Sale to Shop A'), findsOneWidget);
+  });
+
+  testWidgets('PriceField shows the prefilled price with Rs prefix', (
+    tester,
+  ) async {
+    final controller = TextEditingController(text: '120');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PriceField(controller: controller, label: 'Sell price'),
+        ),
+      ),
+    );
+    expect(find.text('Sell price'), findsOneWidget);
+    expect(find.text('Rs '), findsOneWidget);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller?.text, '120');
   });
 }

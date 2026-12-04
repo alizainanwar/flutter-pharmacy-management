@@ -4,6 +4,19 @@ import '../models/product.dart';
 import '../models/stock_movement.dart';
 import '../services/supabase_service.dart';
 
+/// Stock on hand for one product, derived from its movements:
+/// 'in' adds, 'out' and 'transfer' take stock out of the store.
+/// A product with no movements yet keeps its stored stock_quantity.
+int computeOnHandStock(Product product, List<StockMovement> movements) {
+  final own = movements.where((m) => m.productId == product.id);
+  if (own.isEmpty) return product.stockQuantity;
+  var total = 0;
+  for (final m in own) {
+    total += m.type == 'in' ? m.quantity : -m.quantity;
+  }
+  return total;
+}
+
 /// Products and stock movements, loaded from Supabase.
 /// A missing table or connection just leaves the lists empty.
 class InventoryController extends GetxController {
@@ -28,6 +41,16 @@ class InventoryController extends GetxController {
     }).length;
   }
 
+  /// Stock on hand for one product, from the loaded movements.
+  int onHandFor(Product product) =>
+      computeOnHandStock(product, movements.toList());
+
+  /// History for one product, newest first.
+  List<StockMovement> movementsFor(String productId) {
+    final all = movements.toList();
+    return all.where((m) => m.productId == productId).toList();
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -36,6 +59,7 @@ class InventoryController extends GetxController {
 
   Future<void> refreshAll() async {
     await Future.wait([loadProducts(), loadMovements()]);
+    _applyDerivedStock();
   }
 
   Future<void> loadProducts() async {
@@ -49,6 +73,7 @@ class InventoryController extends GetxController {
           (e) => Product.fromMap(Map<String, dynamic>.from(e as Map)),
         ),
       );
+      _applyDerivedStock();
     } catch (_) {
       products.clear();
     } finally {
@@ -64,14 +89,139 @@ class InventoryController extends GetxController {
           .from('stock_movements')
           .select()
           .order('created_at', ascending: false)
-          .limit(50);
+          .limit(200);
       movements.assignAll(
         (rows as List).map(
           (e) => StockMovement.fromMap(Map<String, dynamic>.from(e as Map)),
         ),
       );
+      _applyDerivedStock();
     } catch (_) {
       movements.clear();
+    }
+  }
+
+  /// Recompute every product's stock from its movements.
+  void _applyDerivedStock() {
+    final moves = movements.toList();
+    final current = products.toList();
+    products.assignAll(
+      current
+          .map(
+            (p) => p.copyWith(
+              stockQuantity: computeOnHandStock(p, moves),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  /// Add a product. Only real `products` columns are inserted
+  /// (no supplier column — a supplier is recorded on stock-in).
+  /// When opening stock is given, it is recorded as a stock-in
+  /// movement with the cost price and the supplier.
+  Future<bool> addProduct({
+    required String name,
+    String category = '',
+    String unit = 'pcs',
+    double costPrice = 0,
+    double sellPrice = 0,
+    int minStock = 0,
+    String supplier = '',
+    int openingStock = 0,
+  }) async {
+    final client = _service.client;
+    if (client == null || name.trim().isEmpty) return false;
+    try {
+      final row = await client
+          .from('products')
+          .insert({
+            'name': name.trim(),
+            'category': category.trim(),
+            'unit': unit.trim().isEmpty ? 'pcs' : unit.trim(),
+            'cost_price': costPrice,
+            'sell_price': sellPrice,
+            'low_stock_threshold': minStock,
+          })
+          .select('id')
+          .single();
+      if (openingStock > 0) {
+        await client.from('stock_movements').insert({
+          'product_id': row['id'].toString(),
+          'type': 'in',
+          'quantity': openingStock,
+          'price': costPrice,
+          'supplier': supplier.trim(),
+          'note': 'Opening stock',
+          'created_at': DateTime.now().toIso8601String(),
+        });
+      }
+      await refreshAll();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Record new stock arriving from a supplier.
+  Future<bool> addStockIn({
+    required String productId,
+    required int quantity,
+    required double cost,
+    String supplier = '',
+    DateTime? date,
+    String note = '',
+  }) async {
+    final client = _service.client;
+    if (client == null || quantity <= 0) return false;
+    try {
+      await client.from('stock_movements').insert({
+        'product_id': productId,
+        'type': 'in',
+        'quantity': quantity,
+        'price': cost,
+        'supplier': supplier.trim(),
+        'note': note.trim(),
+        'created_at': (date ?? DateTime.now()).toIso8601String(),
+      });
+      await refreshAll();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Sell stock. `price` is the price actually charged — the seller
+  /// may raise or lower it from the product's sell price at sale
+  /// time, and the adjusted value is what gets recorded.
+  Future<bool> sellProduct({
+    required Product product,
+    required int quantity,
+    required double price,
+    required String soldBy,
+    String? soldById,
+    String note = '',
+  }) async {
+    final client = _service.client;
+    if (client == null) return false;
+    if (quantity <= 0 || quantity > onHandFor(product) || price <= 0) {
+      return false;
+    }
+    try {
+      await client.from('stock_movements').insert({
+        'product_id': product.id,
+        'type': 'out',
+        'quantity': quantity,
+        'price': price,
+        'sold_by': soldBy,
+        'sold_by_id': soldById ?? '',
+        'note': note.trim(),
+        'created_at': DateTime.now().toIso8601String(),
+      });
+      await refreshAll();
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 }
