@@ -4,6 +4,7 @@ class Invoice {
   final String invoiceNumber;
   final String shopId;
   final double total;
+  final String soldBy;
   final DateTime? createdAt;
 
   const Invoice({
@@ -11,6 +12,7 @@ class Invoice {
     required this.invoiceNumber,
     required this.shopId,
     this.total = 0,
+    this.soldBy = '',
     this.createdAt,
   });
 
@@ -21,6 +23,7 @@ class Invoice {
       invoiceNumber: map['invoice_number'] as String? ?? '',
       shopId: map['shop_id']?.toString() ?? '',
       total: (map['total'] as num?)?.toDouble() ?? 0,
+      soldBy: map['sold_by'] as String? ?? '',
       createdAt: created == null ? null : DateTime.tryParse(created.toString()),
     );
   }
@@ -31,6 +34,7 @@ class Invoice {
       'invoice_number': invoiceNumber,
       'shop_id': shopId,
       'total': total,
+      'sold_by': soldBy,
       'created_at': createdAt?.toIso8601String(),
     };
   }

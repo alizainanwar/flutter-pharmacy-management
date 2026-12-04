@@ -6,13 +6,14 @@ import 'package:flutter_pharmacy_management/widgets/app_button.dart';
 import 'package:flutter_pharmacy_management/widgets/product_tile.dart';
 
 void main() {
-  testWidgets('ProductTile shows name, price and stock', (tester) async {
+  testWidgets('ProductTile shows name, prices and stock', (tester) async {
     const product = Product(
       id: 'p1',
       name: 'Panadol',
       category: 'Tablet',
       unit: 'strip',
-      price: 120,
+      costPrice: 100,
+      sellPrice: 120,
       stockQuantity: 50,
       minStock: 10,
       supplier: 'ABC Pharma',
@@ -24,6 +25,8 @@ void main() {
     );
     expect(find.text('Panadol'), findsOneWidget);
     expect(find.textContaining('50 in stock'), findsOneWidget);
+    expect(find.textContaining('Cost Rs 100'), findsOneWidget);
+    expect(find.textContaining('Sell Rs 120'), findsOneWidget);
     expect(find.text('Low stock'), findsNothing);
   });
 
@@ -33,7 +36,8 @@ void main() {
       name: 'Brufen',
       category: 'Tablet',
       unit: 'strip',
-      price: 80,
+      costPrice: 60,
+      sellPrice: 80,
       stockQuantity: 3,
       minStock: 10,
       supplier: 'ABC Pharma',

@@ -6,20 +6,21 @@ import 'package:flutter_pharmacy_management/models/stock_movement.dart';
 
 void main() {
   group('Product', () {
-    test('parses from a Supabase map', () {
+    test('parses cost and sell prices from a Supabase map', () {
       final product = Product.fromMap({
         'id': 'p1',
         'name': 'Panadol',
         'category': 'Tablet',
         'unit': 'strip',
-        'price': 120,
+        'cost_price': 100,
+        'sell_price': 120,
         'stock_quantity': 50,
-        'min_stock': 10,
-        'supplier': 'ABC Pharma',
+        'low_stock_threshold': 10,
       });
       expect(product.name, 'Panadol');
-      expect(product.price, 120.0);
-      expect(product.stockQuantity, 50);
+      expect(product.costPrice, 100.0);
+      expect(product.sellPrice, 120.0);
+      expect(product.minStock, 10);
       expect(product.isLowStock, isFalse);
     });
 
@@ -28,44 +29,49 @@ void main() {
         'id': 'p2',
         'name': 'Brufen',
         'stock_quantity': 5,
-        'min_stock': 10,
+        'low_stock_threshold': 10,
       });
       expect(product.isLowStock, isTrue);
     });
 
-    test('toJson round-trips', () {
+    test('toJson round-trips the stored columns', () {
       const product = Product(
         id: 'p3',
         name: 'Risek',
         category: 'Capsule',
         unit: 'box',
-        price: 450,
-        stockQuantity: 20,
+        costPrice: 400,
+        sellPrice: 450,
         minStock: 5,
-        supplier: 'XYZ Pharma',
       );
       final back = Product.fromMap(product.toJson());
       expect(back.name, product.name);
-      expect(back.price, product.price);
-      expect(back.stockQuantity, product.stockQuantity);
+      expect(back.costPrice, product.costPrice);
+      expect(back.sellPrice, product.sellPrice);
+      expect(back.minStock, product.minStock);
     });
   });
 
   group('StockMovement', () {
-    test('parses a movement with created_at', () {
+    test('parses a movement with price and seller', () {
       final movement = StockMovement.fromMap({
         'id': 'm1',
         'product_id': 'p1',
-        'type': 'in',
-        'quantity': 100,
+        'type': 'out',
+        'quantity': 10,
+        'price': 150,
         'supplier': 'ABC Pharma',
         'shop_id': 's1',
-        'note': 'PO-001',
+        'sold_by': 'Ali Zain Anwar',
+        'sold_by_id': 'u1',
+        'note': 'Sale to Shop A',
         'created_at': '2026-12-04T10:00:00Z',
       });
-      expect(movement.type, 'in');
-      expect(movement.quantity, 100);
-      expect(movement.supplier, 'ABC Pharma');
+      expect(movement.type, 'out');
+      expect(movement.quantity, 10);
+      expect(movement.price, 150.0);
+      expect(movement.soldBy, 'Ali Zain Anwar');
+      expect(movement.soldById, 'u1');
       expect(movement.createdAt?.year, 2026);
     });
   });
@@ -77,17 +83,21 @@ void main() {
         'invoice_number': 'INV-0001',
         'shop_id': 's1',
         'total': 1500,
+        'sold_by': 'Ali Zain Anwar',
         'created_at': '2026-12-04T10:00:00Z',
       });
       expect(invoice.invoiceNumber, 'INV-0001');
       expect(invoice.total, 1500.0);
+      expect(invoice.soldBy, 'Ali Zain Anwar');
       const item = InvoiceItem(
         invoiceId: 'i1',
         productId: 'p1',
         quantity: 10,
         price: 150,
+        lineTotal: 1500,
       );
       expect(item.toJson()['quantity'], 10);
+      expect(item.toJson()['line_total'], 1500.0);
     });
   });
 }

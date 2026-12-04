@@ -28,7 +28,9 @@ class ProductTile extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          '${product.category} • ${product.unit} • Rs ${product.price.toStringAsFixed(0)}',
+          '${product.category} • ${product.unit}\n'
+          'Cost Rs ${product.costPrice.toStringAsFixed(0)} • '
+          'Sell Rs ${product.sellPrice.toStringAsFixed(0)}',
         ),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,

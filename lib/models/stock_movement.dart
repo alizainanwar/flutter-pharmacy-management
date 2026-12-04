@@ -1,13 +1,20 @@
 /// One stock movement: in from a supplier, out to a shop, or a transfer.
-/// Table columns: product_id, type (in/out/transfer), quantity,
-/// supplier, shop_id, note, created_at.
+/// Table columns: product_id, type (in/out/transfer), quantity, price,
+/// supplier, shop_id, sold_by, sold_by_id, note, created_at.
+///
+/// `price` is the price at which THIS movement/sale happened — the
+/// seller can raise or lower it from the product's default sell price
+/// at sale time, and the adjusted value is what gets recorded here.
 class StockMovement {
   final String id;
   final String productId;
   final String type;
   final int quantity;
+  final double price;
   final String supplier;
   final String shopId;
+  final String soldBy;
+  final String soldById;
   final String note;
   final DateTime? createdAt;
 
@@ -16,8 +23,11 @@ class StockMovement {
     required this.productId,
     required this.type,
     required this.quantity,
+    this.price = 0,
     this.supplier = '',
     this.shopId = '',
+    this.soldBy = '',
+    this.soldById = '',
     this.note = '',
     this.createdAt,
   });
@@ -30,8 +40,11 @@ class StockMovement {
       // Accept the older `movement_type` name too.
       type: map['type'] as String? ?? map['movement_type'] as String? ?? '',
       quantity: (map['quantity'] as num?)?.toInt() ?? 0,
+      price: (map['price'] as num?)?.toDouble() ?? 0,
       supplier: map['supplier'] as String? ?? map['source'] as String? ?? '',
       shopId: map['shop_id']?.toString() ?? '',
+      soldBy: map['sold_by'] as String? ?? '',
+      soldById: map['sold_by_id']?.toString() ?? '',
       // Accept the older `reference` name too.
       note: map['note'] as String? ?? map['reference'] as String? ?? '',
       createdAt: created == null ? null : DateTime.tryParse(created.toString()),
@@ -44,8 +57,11 @@ class StockMovement {
       'product_id': productId,
       'type': type,
       'quantity': quantity,
+      'price': price,
       'supplier': supplier,
       'shop_id': shopId,
+      'sold_by': soldBy,
+      'sold_by_id': soldById,
       'note': note,
       'created_at': createdAt?.toIso8601String(),
     };

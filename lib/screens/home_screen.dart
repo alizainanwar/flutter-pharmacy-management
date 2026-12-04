@@ -58,10 +58,17 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Obx(
-                () => Text(
-                  'Logged in as ${auth.displayRole}',
-                  style: const TextStyle(color: AppTheme.muted),
-                ),
+                () {
+                  final name = auth.displayName.value;
+                  final role = auth.displayRole;
+                  final text = name == null || name.isEmpty
+                      ? 'Logged in as $role'
+                      : 'Hello, $name • $role';
+                  return Text(
+                    text,
+                    style: const TextStyle(color: AppTheme.muted),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               if (!supabase.isReady)

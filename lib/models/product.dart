@@ -1,10 +1,15 @@
 /// A medicine or product kept in the central store.
+///
+/// Every product has two prices: cost_price (kitne ki khareedi) and
+/// sell_price (kitne ki bechi). The old `price` column is legacy and
+/// is NOT used anywhere in the app.
 class Product {
   final String id;
   final String name;
   final String category;
   final String unit;
-  final double price;
+  final double costPrice;
+  final double sellPrice;
   final int stockQuantity;
   final int minStock;
   final String supplier;
@@ -14,7 +19,8 @@ class Product {
     required this.name,
     this.category = '',
     this.unit = 'pcs',
-    this.price = 0,
+    this.costPrice = 0,
+    this.sellPrice = 0,
     this.stockQuantity = 0,
     this.minStock = 0,
     this.supplier = '',
@@ -28,7 +34,8 @@ class Product {
       name: map['name'] as String? ?? '',
       category: map['category'] as String? ?? '',
       unit: map['unit'] as String? ?? 'pcs',
-      price: (map['price'] as num?)?.toDouble() ?? 0,
+      costPrice: (map['cost_price'] as num?)?.toDouble() ?? 0,
+      sellPrice: (map['sell_price'] as num?)?.toDouble() ?? 0,
       stockQuantity: (map['stock_quantity'] as num?)?.toInt() ?? 0,
       // Table column is `low_stock_threshold`; accept `min_stock` too.
       minStock:
@@ -39,16 +46,17 @@ class Product {
     );
   }
 
+  /// Only real table columns — stock quantity and supplier are
+  /// derived from stock_movements (Day 2) and are not stored here.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'name': name,
       'category': category,
       'unit': unit,
-      'price': price,
-      'stock_quantity': stockQuantity,
-      'min_stock': minStock,
-      'supplier': supplier,
+      'cost_price': costPrice,
+      'sell_price': sellPrice,
+      'low_stock_threshold': minStock,
     };
   }
 }

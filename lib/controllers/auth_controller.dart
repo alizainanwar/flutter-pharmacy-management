@@ -13,6 +13,9 @@ class AuthController extends GetxController {
   final user = Rxn<User>();
   final role = RxnString();
 
+  /// Display name from the profiles table.
+  final displayName = RxnString();
+
   /// Role picked on the signup screen.
   final selectedRole = 'staff'.obs;
 
@@ -46,10 +49,14 @@ class AuthController extends GetxController {
     try {
       final row = await client
           .from('profiles')
-          .select('role')
+          .select('role, name')
           .eq('id', uid)
           .maybeSingle();
-      if (row != null) role.value = row['role'] as String?;
+      if (row != null) {
+        role.value = row['role'] as String?;
+        final name = row['name'] as String?;
+        if (name != null && name.isNotEmpty) displayName.value = name;
+      }
     } catch (_) {
       // Profiles table may not exist yet — keep the default role.
     }
@@ -107,16 +114,20 @@ class AuthController extends GetxController {
       );
       final newUser = res.user;
       if (newUser == null) return false;
-      // Save the role in profiles (id, email, role only — the table
-      // has no full_name column).
+      // Save the name + role in profiles (id, email, name, role).
       try {
         await client.from('profiles').insert({
           'id': newUser.id,
           'email': email,
+          'name': fullName,
           'role': role,
         });
       } catch (_) {}
       user.value = client.auth.currentUser;
+      // Show the name + role straight away (profile fetch follows).
+      displayName.value = fullName;
+      // `role` here is the signUp parameter; the field needs `this`.
+      this.role.value = role;
       return true;
     } on AuthException catch (e) {
       errorMessage.value = e.message;
@@ -135,5 +146,6 @@ class AuthController extends GetxController {
     } catch (_) {}
     user.value = null;
     role.value = null;
+    displayName.value = null;
   }
 }
