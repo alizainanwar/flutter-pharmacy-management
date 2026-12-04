@@ -1,0 +1,9 @@
+/// Supabase project settings — EXAMPLE.
+///
+/// Copy this file to `supabase_config.dart` and paste the real project
+/// URL and anon key there. The real file is gitignored and must never
+/// be committed to the public repo.
+class SupabaseConfig {
+  static const supabaseUrl = 'YOUR_SUPABASE_URL';
+  static const supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY';
+}

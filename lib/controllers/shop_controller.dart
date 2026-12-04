@@ -1,0 +1,37 @@
+import 'package:get/get.dart';
+
+import '../models/shop.dart';
+import '../services/supabase_service.dart';
+
+/// Shops that receive stock from the central store, loaded from Supabase.
+/// A missing table or connection just leaves the list empty.
+class ShopController extends GetxController {
+  final _service = Get.find<SupabaseService>();
+
+  final shops = <Shop>[].obs;
+  final isLoading = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadShops();
+  }
+
+  Future<void> loadShops() async {
+    final client = _service.client;
+    if (client == null) return;
+    isLoading.value = true;
+    try {
+      final rows = await client.from('shops').select().order('name');
+      shops.assignAll(
+        (rows as List).map(
+          (e) => Shop.fromMap(Map<String, dynamic>.from(e as Map)),
+        ),
+      );
+    } catch (_) {
+      shops.clear();
+    } finally {
+      isLoading.value = false;
+    }
+  }
+}

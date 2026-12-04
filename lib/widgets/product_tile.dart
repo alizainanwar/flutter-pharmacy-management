@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+
+import '../models/product.dart';
+import '../theme/app_theme.dart';
+
+class ProductTile extends StatelessWidget {
+  final Product product;
+
+  const ProductTile({super.key, required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: Colors.grey.shade200),
+      ),
+      child: ListTile(
+        leading: const CircleAvatar(
+          backgroundColor: AppTheme.tealSoft,
+          child: Icon(Icons.medication, color: AppTheme.teal),
+        ),
+        title: Text(
+          product.name,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(
+          '${product.category} • ${product.unit} • Rs ${product.price.toStringAsFixed(0)}',
+        ),
+        trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              '${product.stockQuantity} in stock',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: product.isLowStock ? AppTheme.danger : AppTheme.ink,
+              ),
+            ),
+            if (product.isLowStock)
+              const Text(
+                'Low stock',
+                style: TextStyle(fontSize: 12, color: AppTheme.danger),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
