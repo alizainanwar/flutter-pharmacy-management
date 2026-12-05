@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/inventory_controller.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/form_card.dart';
 import '../widgets/price_field.dart';
 
 /// Add a new medicine to the store.
@@ -26,8 +27,11 @@ class AddProductScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Add Product')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
+        child: FormCard(
+          title: 'New Medicine',
+          icon: Icons.medication,
+          child: Column(
+            children: [
             AppTextField(
               controller: _nameController,
               label: 'Name',
@@ -107,7 +111,8 @@ class AddProductScreen extends StatelessWidget {
                 }
               },
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

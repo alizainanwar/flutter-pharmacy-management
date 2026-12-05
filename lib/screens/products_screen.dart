@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/inventory_controller.dart';
-import '../theme/app_theme.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/product_tile.dart';
 import 'product_detail_screen.dart';
 
@@ -26,30 +26,11 @@ class ProductsScreen extends StatelessWidget {
       }
       if (items.isEmpty) {
         return const Padding(
-          padding: EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.medication_outlined,
-                size: 64,
-                color: AppTheme.muted,
-              ),
-              SizedBox(height: 12),
-              Text(
-                'No products yet',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              SizedBox(height: 4),
-              Text(
-                'Tap Add New to add your first product.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppTheme.muted),
-              ),
-            ],
+          padding: EdgeInsets.all(16),
+          child: EmptyState(
+            icon: Icons.medication_outlined,
+            title: 'No products yet',
+            subtitle: 'Tap Add New to add your first product.',
           ),
         );
       }

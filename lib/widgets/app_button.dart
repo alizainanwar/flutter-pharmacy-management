@@ -31,8 +31,12 @@ class AppButton extends StatelessWidget {
           side: secondary
               ? const BorderSide(color: AppTheme.primary)
               : null,
+          elevation: secondary ? 0 : 4,
+          shadowColor: secondary
+              ? Colors.transparent
+              : AppTheme.primary.withValues(alpha: 0.4),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppTheme.radius),
           ),
         ),
         child: isLoading

@@ -11,6 +11,8 @@ String _dateLabel(DateTime? date) {
 }
 
 /// One row of a product's stock history: stock-in, sale or transfer.
+/// Teacher-style card: white with a very light tint, rounded
+/// corners, and a colored icon in a colored rounded square.
 class MovementTile extends StatelessWidget {
   final StockMovement movement;
 
@@ -39,27 +41,56 @@ class MovementTile extends StatelessWidget {
       if (movement.note.isNotEmpty) movement.note,
     ];
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
+      decoration: BoxDecoration(
+        color: AppTheme.pastel(color),
         borderRadius: BorderRadius.circular(AppTheme.radius),
-        side: const BorderSide(color: AppTheme.border),
+        boxShadow: [AppTheme.softShadow],
       ),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: color.withValues(alpha: 0.12),
-          child: Icon(icon, color: color),
-        ),
-        title: Text(
-          '$label • Qty ${movement.quantity}',
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text(details.join('\n')),
-        trailing: Text(
-          _dateLabel(movement.createdAt),
-          style: const TextStyle(color: AppTheme.muted),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: const EdgeInsets.all(8),
+              child: Icon(icon, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$label • Qty ${movement.quantity}',
+                    style: const TextStyle(
+                      color: AppTheme.ink,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    details.join('\n'),
+                    style: const TextStyle(
+                      color: AppTheme.muted,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              _dateLabel(movement.createdAt),
+              style: const TextStyle(color: AppTheme.muted, fontSize: 13),
+            ),
+          ],
         ),
       ),
     );

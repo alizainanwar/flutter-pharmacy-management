@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
+/// A soft Teacher-style text field: light lavender fill, large
+/// rounded corners, a soft border, and a purple border on focus.
 class AppTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
@@ -27,11 +31,25 @@ class AppTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: icon == null ? null : Icon(icon),
+        prefixIcon: icon == null
+            ? null
+            : Icon(icon, color: AppTheme.muted),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppTheme.background,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          borderSide: const BorderSide(color: AppTheme.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          borderSide: const BorderSide(color: AppTheme.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          borderSide: const BorderSide(
+            color: AppTheme.primary,
+            width: 1.5,
+          ),
         ),
       ),
     );

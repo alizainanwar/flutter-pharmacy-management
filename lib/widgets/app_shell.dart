@@ -5,10 +5,11 @@ import '../controllers/inventory_controller.dart';
 import '../theme/app_theme.dart';
 import 'app_sidebar.dart';
 
-/// App shell: dark navy sidebar + light content area.
-/// Wide screens (>=900px) show the sidebar docked on the left.
-/// Narrow screens (phone) show a top bar with a menu button
-/// that opens the same sidebar as a drawer.
+/// App shell: light sidebar + light lavender content area,
+/// in the Teacher-app style. Wide screens (>=900px) show the
+/// sidebar docked on the left. Narrow screens (phone) show a
+/// top bar with a menu button that opens the same sidebar
+/// as a drawer.
 class AppShell extends StatelessWidget {
   final String title;
   final Widget child;

@@ -3,8 +3,10 @@ import 'package:get/get.dart';
 
 import '../controllers/inventory_controller.dart';
 import '../models/product.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/form_card.dart';
 import '../widgets/price_field.dart';
 
 String _todayLabel() {
@@ -38,8 +40,12 @@ class AddStockScreen extends StatelessWidget {
       appBar: AppBar(title: Text('Add Stock • ${product.name}')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
+        child: FormCard(
+          title: 'New Stock Arrival',
+          icon: Icons.inventory_2,
+          accent: AppTheme.cardTeal,
+          child: Column(
+            children: [
             AppTextField(
               controller: _quantityController,
               label: 'Quantity',
@@ -101,7 +107,8 @@ class AddStockScreen extends StatelessWidget {
                 }
               },
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

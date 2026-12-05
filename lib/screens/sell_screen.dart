@@ -4,8 +4,10 @@ import 'package:get/get.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/inventory_controller.dart';
 import '../models/product.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/form_card.dart';
 import '../widgets/price_field.dart';
 
 /// Sell stock. The price field starts at the product's sell price
@@ -32,18 +34,38 @@ class SellScreen extends StatelessWidget {
       appBar: AppBar(title: Text('Sell • ${product.name}')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'In stock: ${product.stockQuantity} ${product.unit}',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+        child: FormCard(
+          title: 'Record a Sale',
+          icon: Icons.point_of_sale,
+          accent: AppTheme.cardBlue,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+            Container(
+              decoration: BoxDecoration(
+                color: AppTheme.pastel(AppTheme.cardBlue),
+                borderRadius: BorderRadius.circular(AppTheme.radius),
+              ),
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'In stock: ${product.stockQuantity} ${product.unit}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Seller: ${auth.sellerName}',
+                    style: const TextStyle(color: AppTheme.muted),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text('Seller: ${auth.sellerName}'),
             const SizedBox(height: 16),
             AppTextField(
               controller: _quantityController,
@@ -116,7 +138,8 @@ class SellScreen extends StatelessWidget {
                 }
               },
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

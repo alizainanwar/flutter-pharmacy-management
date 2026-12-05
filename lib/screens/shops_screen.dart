@@ -3,8 +3,12 @@ import 'package:get/get.dart';
 
 import '../controllers/shop_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/empty_state.dart';
 
-/// Shops that receive stock from the central store.
+/// Shops that receive stock from the central store, as
+/// Teacher-style cards: white with a very light pastel tint,
+/// a colored icon in a colored rounded square, a bold name,
+/// and grey address/phone details.
 class ShopsScreen extends StatelessWidget {
   const ShopsScreen({super.key});
 
@@ -22,12 +26,12 @@ class ShopsScreen extends StatelessWidget {
       }
       if (items.isEmpty) {
         return const Padding(
-          padding: EdgeInsets.all(24),
-          child: Center(
-            child: Text(
-              'No shops added yet.',
-              style: TextStyle(color: AppTheme.muted),
-            ),
+          padding: EdgeInsets.all(16),
+          child: EmptyState(
+            icon: Icons.store_outlined,
+            title: 'No shops yet',
+            subtitle: 'Shops will appear here once added.',
+            accent: AppTheme.cardOrange,
           ),
         );
       }
@@ -37,23 +41,60 @@ class ShopsScreen extends StatelessWidget {
         itemCount: items.length,
         itemBuilder: (context, index) {
           final shop = items[index];
-          return Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: ListTile(
-              leading: const CircleAvatar(
-                backgroundColor: AppTheme.tealSoft,
-                child: Icon(Icons.store, color: AppTheme.teal),
-              ),
-              title: Text(
-                shop.name,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: Text(
-                [
-                  if (shop.address.isNotEmpty) shop.address,
-                  if (shop.phone.isNotEmpty) shop.phone,
-                ].join(' • '),
-              ),
+          final details = [
+            if (shop.address.isNotEmpty) shop.address,
+            if (shop.phone.isNotEmpty) shop.phone,
+          ].join(' • ');
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: AppTheme.pastel(AppTheme.cardOrange),
+              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+              boxShadow: [AppTheme.softShadow],
+            ),
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppTheme.cardOrange,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  padding: const EdgeInsets.all(10),
+                  child: const Icon(
+                    Icons.store,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        shop.name,
+                        style: const TextStyle(
+                          color: AppTheme.ink,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      if (details.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          details,
+                          style: const TextStyle(
+                            color: AppTheme.muted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
           );
         },

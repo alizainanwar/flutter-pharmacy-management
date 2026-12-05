@@ -9,7 +9,9 @@ import '../widgets/movement_tile.dart';
 import 'add_stock_screen.dart';
 import 'sell_screen.dart';
 
-/// Product details, stock on hand and its full stock history.
+/// Product details, stock on hand and its full stock history,
+/// in the Teacher-app style: a white card with an icon header
+/// and divider-separated detail rows, then the history list.
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
 
@@ -40,39 +42,76 @@ class ProductDetailScreen extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Card(
-                elevation: 0,
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: AppTheme.border),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius:
+                      BorderRadius.circular(AppTheme.cardRadius),
+                  boxShadow: [AppTheme.softShadow],
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      _row('Category', current.category),
-                      _row('Unit', current.unit),
-                      _row(
-                        'Cost price',
-                        'Rs ${current.costPrice.toStringAsFixed(0)}',
-                      ),
-                      _row(
-                        'Sell price',
-                        'Rs ${current.sellPrice.toStringAsFixed(0)}',
-                      ),
-                      _row(
-                        'In stock',
-                        '${current.stockQuantity} ${current.unit}',
-                        highlight: current.isLowStock,
-                      ),
-                      _row(
-                        'Low-stock threshold',
-                        '${current.minStock} ${current.unit}',
-                      ),
-                      _row('Supplier', supplier),
-                    ],
-                  ),
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: AppTheme.primary,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          padding: const EdgeInsets.all(10),
+                          child: const Icon(
+                            Icons.medication,
+                            color: Colors.white,
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                current.name,
+                                style: const TextStyle(
+                                  color: AppTheme.ink,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                              Text(
+                                current.category.isEmpty
+                                    ? current.unit
+                                    : '${current.category} • ${current.unit}',
+                                style: const TextStyle(
+                                  color: AppTheme.muted,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    const Divider(height: 1, color: AppTheme.border),
+                    const SizedBox(height: 6),
+                    _row('Cost price',
+                        'Rs ${current.costPrice.toStringAsFixed(0)}'),
+                    _row('Sell price',
+                        'Rs ${current.sellPrice.toStringAsFixed(0)}'),
+                    _row(
+                      'In stock',
+                      '${current.stockQuantity} ${current.unit}',
+                      highlight: current.isLowStock,
+                    ),
+                    _row(
+                      'Low-stock threshold',
+                      '${current.minStock} ${current.unit}',
+                    ),
+                    _row('Supplier', supplier),
+                  ],
                 ),
               ),
             ),
@@ -101,19 +140,33 @@ class ProductDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Stock History',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.ink,
-                ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 4,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: AppTheme.primary,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Stock History',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.ink,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Expanded(
               child: history.isEmpty
                   ? const Center(
@@ -123,6 +176,7 @@ class ProductDetailScreen extends StatelessWidget {
                       ),
                     )
                   : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: history.length,
                       itemBuilder: (context, index) {
                         return MovementTile(movement: history[index]);
@@ -137,7 +191,7 @@ class ProductDetailScreen extends StatelessWidget {
 
   Widget _row(String label, String value, {bool highlight = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -145,7 +199,7 @@ class ProductDetailScreen extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: highlight ? AppTheme.danger : AppTheme.ink,
             ),
           ),

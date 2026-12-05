@@ -5,9 +5,10 @@ import '../controllers/auth_controller.dart';
 import '../controllers/nav_controller.dart';
 import '../theme/app_theme.dart';
 
-/// Dark navy sidebar, like the reference dashboards:
-/// app title at the top, icon menu items, the active item in a
-/// purple pill, and the user + logout at the bottom.
+/// Light sidebar in the Teacher-app style: white background,
+/// dark text, icon menu items, and the active item in a light
+/// purple tint with purple text — the same look as the rest of
+/// the app. User + logout sit at the bottom.
 class AppSidebar extends StatelessWidget {
   const AppSidebar({super.key});
 
@@ -21,21 +22,20 @@ class AppSidebar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            color: AppTheme.sidebarBgDeep,
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
             decoration: const BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: Colors.white12),
+                bottom: BorderSide(color: AppTheme.border),
               ),
             ),
             child: Row(
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    color: AppTheme.sidebarActive,
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppTheme.primary,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(9),
                   child: const Icon(
                     Icons.local_pharmacy,
                     color: Colors.white,
@@ -49,8 +49,8 @@ class AppSidebar extends StatelessWidget {
                     style: TextStyle(
                       color: AppTheme.sidebarTitle,
                       fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.2,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ),
@@ -61,14 +61,17 @@ class AppSidebar extends StatelessWidget {
             child: Obx(() {
               final selected = nav.selectedIndex.value;
               return ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
                 itemCount: NavController.labels.length,
                 itemBuilder: (context, index) {
                   final active = index == selected;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                       onTap: () {
                         nav.select(index);
                         // Close the drawer on narrow screens.
@@ -79,19 +82,9 @@ class AppSidebar extends StatelessWidget {
                       child: Container(
                         decoration: BoxDecoration(
                           color: active
-                              ? AppTheme.sidebarActive
+                              ? AppTheme.sidebarActiveBg
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: active
-                              ? [
-                                  BoxShadow(
-                                    color: AppTheme.sidebarActive
-                                        .withValues(alpha: 0.45),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ]
-                              : null,
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
@@ -102,7 +95,7 @@ class AppSidebar extends StatelessWidget {
                             Icon(
                               NavController.icons[index],
                               color: active
-                                  ? Colors.white
+                                  ? AppTheme.sidebarActiveText
                                   : AppTheme.sidebarText,
                               size: 20,
                             ),
@@ -111,12 +104,12 @@ class AppSidebar extends StatelessWidget {
                               NavController.labels[index],
                               style: TextStyle(
                                 color: active
-                                    ? Colors.white
+                                    ? AppTheme.sidebarActiveText
                                     : AppTheme.sidebarText,
                                 fontSize: 15,
                                 fontWeight: active
-                                    ? FontWeight.w600
-                                    : FontWeight.normal,
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                               ),
                             ),
                           ],
@@ -128,7 +121,7 @@ class AppSidebar extends StatelessWidget {
               );
             }),
           ),
-          const Divider(color: Colors.white12, height: 1),
+          const Divider(color: AppTheme.border, height: 1),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Obx(() {
@@ -139,22 +132,13 @@ class AppSidebar extends StatelessWidget {
                   : name;
               return Row(
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.35),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: const CircleAvatar(
-                      radius: 18,
-                      backgroundColor: AppTheme.sidebarActive,
-                      child: Icon(
-                        Icons.person,
-                        color: Colors.white,
-                        size: 20,
-                      ),
+                  const CircleAvatar(
+                    radius: 18,
+                    backgroundColor: AppTheme.primary,
+                    child: Icon(
+                      Icons.person,
+                      color: Colors.white,
+                      size: 20,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -166,15 +150,15 @@ class AppSidebar extends StatelessWidget {
                           label,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
+                            color: AppTheme.ink,
+                            fontWeight: FontWeight.w700,
                             fontSize: 14,
                           ),
                         ),
                         Text(
                           role.toUpperCase(),
                           style: const TextStyle(
-                            color: AppTheme.sidebarText,
+                            color: AppTheme.muted,
                             fontSize: 11,
                           ),
                         ),
@@ -184,7 +168,7 @@ class AppSidebar extends StatelessWidget {
                   IconButton(
                     icon: const Icon(
                       Icons.logout,
-                      color: AppTheme.sidebarText,
+                      color: AppTheme.muted,
                       size: 20,
                     ),
                     tooltip: 'Logout',

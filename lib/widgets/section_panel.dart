@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// A white panel with a solid colored header bar (title + icon),
-/// like the "Today's sell" / "Today's Purchase" panels in the
-/// reference dashboards. Body is a simple list of rows.
+/// A white Teacher-style panel: large rounded corners, soft
+/// shadow, and a header with the icon in a colored rounded
+/// square next to a bold black title. Body is a simple list
+/// of rows separated by thin dividers.
 class SectionPanel extends StatelessWidget {
   final String title;
   final IconData icon;
@@ -26,38 +27,32 @@ class SectionPanel extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTheme.radius),
-        border: Border.all(color: AppTheme.border),
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
         boxShadow: [AppTheme.softShadow],
       ),
-      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            color: headerColor,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 13,
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Row(
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    shape: BoxShape.circle,
+                    color: headerColor,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  padding: const EdgeInsets.all(6),
-                  child: Icon(icon, color: Colors.white, size: 18),
+                  padding: const EdgeInsets.all(8),
+                  child: Icon(icon, color: Colors.white, size: 20),
                 ),
                 const SizedBox(width: 10),
                 Text(
                   title,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.ink,
                     fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.2,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
                   ),
                 ),
               ],
@@ -65,7 +60,7 @@ class SectionPanel extends StatelessWidget {
           ),
           if (children.isEmpty)
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Text(
                 emptyText ?? 'Nothing here yet.',
                 style: const TextStyle(color: AppTheme.muted),
@@ -75,10 +70,11 @@ class SectionPanel extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 16,
-                vertical: 8,
+                vertical: 4,
               ),
               child: Column(children: _separated(children)),
             ),
+          const SizedBox(height: 8),
         ],
       ),
     );

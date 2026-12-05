@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/inventory_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/section_panel.dart';
+import '../widgets/summary_card.dart';
 
 /// Today's purchases: every stock-in movement recorded today,
 /// with the product name, quantity, cost and supplier.
@@ -26,15 +27,13 @@ class PurchasesScreen extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            "Today's total: Rs ${total.toStringAsFixed(0)}",
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.ink,
-            ),
+          SummaryCard(
+            label: "Today's total purchases",
+            amount: 'Rs ${total.toStringAsFixed(0)}',
+            icon: Icons.shopping_cart,
+            accent: AppTheme.cardGreen,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           SectionPanel(
             title: "Today's Purchases",
             icon: Icons.shopping_cart,

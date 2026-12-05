@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// A labelled price input with an "Rs" prefix and a decimal keyboard.
+import '../theme/app_theme.dart';
+
+/// A labelled price input with an "Rs" prefix and a decimal
+/// keyboard. Soft Teacher-style: light lavender fill, large
+/// rounded corners, purple border on focus.
 class PriceField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
@@ -23,9 +27,21 @@ class PriceField extends StatelessWidget {
         hintText: hint,
         prefixText: 'Rs ',
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppTheme.background,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          borderSide: const BorderSide(color: AppTheme.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          borderSide: const BorderSide(color: AppTheme.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          borderSide: const BorderSide(
+            color: AppTheme.primary,
+            width: 1.5,
+          ),
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../controllers/inventory_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/product_tile.dart';
 import 'product_detail_screen.dart';
 
@@ -19,12 +20,12 @@ class StockScreen extends StatelessWidget {
         ..sort((a, b) => a.stockQuantity.compareTo(b.stockQuantity));
       if (items.isEmpty) {
         return const Padding(
-          padding: EdgeInsets.all(24),
-          child: Center(
-            child: Text(
-              'No stock yet. Add a product first.',
-              style: TextStyle(color: AppTheme.muted),
-            ),
+          padding: EdgeInsets.all(16),
+          child: EmptyState(
+            icon: Icons.inventory_2_outlined,
+            title: 'No stock yet',
+            subtitle: 'Add a product first.',
+            accent: AppTheme.cardTeal,
           ),
         );
       }

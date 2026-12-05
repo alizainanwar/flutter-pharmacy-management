@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 
-/// Professional pharmacy dashboard look, from the reference designs:
-/// dark navy sidebar, white content area, colorful FLAT solid stat
-/// cards, plus the Teacher-app dashboard style: very light lavender
-/// background, a solid purple welcome hero card, and pastel Quick
-/// Access cards. No gradients anywhere — flat colors, soft shadows,
-/// and clean spacing do the work.
+/// The whole app in the Teacher-app style the owner asked for:
+/// very light lavender background, white cards with a very light
+/// pastel tint, large rounded corners, soft shadows, bold black
+/// titles, grey subtitles, and colored icons in colored rounded
+/// squares. The sidebar is LIGHT (white) to match — the dark navy
+/// sidebar clashed with the light theme. No gradients anywhere —
+/// flat colors, soft shadows, and clean spacing do the work.
 class AppTheme {
-  // Sidebar (very dark navy) + active pill (purple).
-  static const sidebarBg = Color(0xFF1A2340);
-  // Slightly darker flat tone for the logo area, for depth.
-  static const sidebarBgDeep = Color(0xFF141C33);
-  static const sidebarActive = Color(0xFF6D5DF6);
-  static const sidebarText = Color(0xFFB9C0D4);
-  static const sidebarTitle = Colors.white;
+  // Light sidebar (white) with pastel purple active state.
+  static const sidebarBg = Colors.white;
+  // Light purple tint behind the active menu item.
+  static const sidebarActiveBg = Color(0xFFF3EFFF);
+  // Purple text/icon for the active menu item.
+  static const sidebarActiveText = primary;
+  static const sidebarText = Color(0xFF64748B);
+  static const sidebarTitle = Color(0xFF0F172A);
 
   // Content area (very light lavender, like the Teacher app).
   static const background = Color(0xFFF5F6FA);
@@ -26,6 +28,8 @@ class AppTheme {
   static const heroPurple = Color(0xFF7C6CF0);
 
   // One consistent radius and shadow style.
+  // Large cards (Quick Access, product cards) use cardRadius.
+  static const double cardRadius = 24;
   static const double radius = 16;
   static const double radiusSmall = 12;
 
@@ -43,6 +47,13 @@ class AppTheme {
         offset: const Offset(0, 8),
       );
 
+  /// Very light pastel tint of [color] on white — the background
+  /// of Teacher-style cards (Quick Access, product tiles).
+  static Color pastel(Color color) => Color.alphaBlend(
+        color.withValues(alpha: 0.07),
+        Colors.white,
+      );
+
   // Primary action (Add New button, form buttons).
   static const primary = Color(0xFF7C3AED);
   static const primaryDark = Color(0xFF6D28D9);
@@ -57,9 +68,6 @@ class AppTheme {
   static const cardPink = Color(0xFFEC4899);
 
   // Kept for existing widgets / status colours.
-  static const teal = Color(0xFF0F766E);
-  static const tealLight = Color(0xFF14B8A6);
-  static const tealSoft = Color(0xFFE6F4F2);
   static const danger = Color(0xFFDC2626);
   static const amber = Color(0xFFD97706);
 
@@ -72,10 +80,16 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: background,
       appBarTheme: const AppBarTheme(
-        backgroundColor: sidebarBg,
-        foregroundColor: Colors.white,
+        backgroundColor: Colors.white,
+        foregroundColor: ink,
         centerTitle: true,
         elevation: 0,
+        titleTextStyle: TextStyle(
+          color: ink,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
+        ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
