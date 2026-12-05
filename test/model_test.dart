@@ -16,7 +16,7 @@ void main() {
         'cost_price': 100,
         'sell_price': 120,
         'stock_quantity': 50,
-        'low_stock_threshold': 10,
+        'min_stock': 10,
       });
       expect(product.name, 'Panadol');
       expect(product.costPrice, 100.0);
@@ -30,7 +30,7 @@ void main() {
         'id': 'p2',
         'name': 'Brufen',
         'stock_quantity': 5,
-        'low_stock_threshold': 10,
+        'min_stock': 10,
       });
       expect(product.isLowStock, isTrue);
     });

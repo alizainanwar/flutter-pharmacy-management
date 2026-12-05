@@ -61,10 +61,10 @@ class Product {
       costPrice: (map['cost_price'] as num?)?.toDouble() ?? 0,
       sellPrice: (map['sell_price'] as num?)?.toDouble() ?? 0,
       stockQuantity: (map['stock_quantity'] as num?)?.toInt() ?? 0,
-      // Table column is `low_stock_threshold`; accept `min_stock` too.
+      // Table column is `min_stock`; accept `low_stock_threshold` too.
       minStock:
-          (map['low_stock_threshold'] as num?)?.toInt() ??
           (map['min_stock'] as num?)?.toInt() ??
+          (map['low_stock_threshold'] as num?)?.toInt() ??
           0,
       supplier: map['supplier'] as String? ?? '',
     );
@@ -80,7 +80,7 @@ class Product {
       'unit': unit,
       'cost_price': costPrice,
       'sell_price': sellPrice,
-      'low_stock_threshold': minStock,
+      'min_stock': minStock,
     };
   }
 }

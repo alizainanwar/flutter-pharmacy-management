@@ -141,7 +141,7 @@ class InventoryController extends GetxController {
             'unit': unit.trim().isEmpty ? 'pcs' : unit.trim(),
             'cost_price': costPrice,
             'sell_price': sellPrice,
-            'low_stock_threshold': minStock,
+            'min_stock': minStock,
           })
           .select('id')
           .single();
