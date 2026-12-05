@@ -6,11 +6,77 @@ import '../controllers/nav_controller.dart';
 import '../theme/app_theme.dart';
 
 /// Light sidebar in the Teacher-app style: white background,
-/// dark text, icon menu items, and the active item in a light
-/// purple tint with purple text — the same look as the rest of
-/// the app. User + logout sit at the bottom.
+/// dark text, icon menu items grouped under small section
+/// headers (MAIN / BUSINESS / INSIGHTS), and the active item
+/// in a light purple tint with purple text — the same look as
+/// the rest of the app. User + logout sit at the bottom.
 class AppSidebar extends StatelessWidget {
   const AppSidebar({super.key});
+
+  /// Menu groups: section header + the NavController indices
+  /// that belong to it. Same 7 items, same order, same icons.
+  static const _groups = <({String title, List<int> items})>[
+    (title: 'MAIN', items: [0, 1, 2]),
+    (title: 'BUSINESS', items: [3, 4, 5]),
+    (title: 'INSIGHTS', items: [6]),
+  ];
+
+  Widget _menuItem(
+    BuildContext context,
+    NavController nav,
+    int index,
+    bool active,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          nav.select(index);
+          // Close the drawer on narrow screens.
+          if (Scaffold.of(context).hasDrawer) {
+            Navigator.of(context).pop();
+          }
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: active
+                ? AppTheme.sidebarActiveBg
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                NavController.icons[index],
+                color: active
+                    ? AppTheme.sidebarActiveText
+                    : AppTheme.sidebarText,
+                size: 20,
+              ),
+              const SizedBox(width: 12),
+              Text(
+                NavController.labels[index],
+                style: TextStyle(
+                  color: active
+                      ? AppTheme.sidebarActiveText
+                      : AppTheme.sidebarText,
+                  fontSize: 15,
+                  fontWeight: active
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,64 +126,35 @@ class AppSidebar extends StatelessWidget {
           Expanded(
             child: Obx(() {
               final selected = nav.selectedIndex.value;
-              return ListView.builder(
+              return ListView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 12,
                 ),
-                itemCount: NavController.labels.length,
-                itemBuilder: (context, index) {
-                  final active = index == selected;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () {
-                        nav.select(index);
-                        // Close the drawer on narrow screens.
-                        if (Scaffold.of(context).hasDrawer) {
-                          Navigator.of(context).pop();
-                        }
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: active
-                              ? AppTheme.sidebarActiveBg
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              NavController.icons[index],
-                              color: active
-                                  ? AppTheme.sidebarActiveText
-                                  : AppTheme.sidebarText,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 12),
-                            Text(
-                              NavController.labels[index],
-                              style: TextStyle(
-                                color: active
-                                    ? AppTheme.sidebarActiveText
-                                    : AppTheme.sidebarText,
-                                fontSize: 15,
-                                fontWeight: active
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                              ),
-                            ),
-                          ],
+                children: [
+                  for (var g = 0; g < _groups.length; g++) ...[
+                    if (g > 0) const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+                      child: Text(
+                        _groups[g].title,
+                        style: const TextStyle(
+                          color: AppTheme.muted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.2,
                         ),
                       ),
                     ),
-                  );
-                },
+                    for (final index in _groups[g].items)
+                      _menuItem(
+                        context,
+                        nav,
+                        index,
+                        index == selected,
+                      ),
+                  ],
+                ],
               );
             }),
           ),
