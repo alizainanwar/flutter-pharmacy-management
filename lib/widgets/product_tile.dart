@@ -16,7 +16,7 @@ class ProductTile extends StatelessWidget {
       elevation: 0,
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         side: const BorderSide(color: AppTheme.border),
       ),
       child: ListTile(

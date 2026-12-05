@@ -20,22 +20,38 @@ class AppSidebar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 24, 20, 20),
+          Container(
+            color: AppTheme.sidebarBgDeep,
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+            decoration: const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Colors.white12),
+              ),
+            ),
             child: Row(
               children: [
-                Icon(
-                  Icons.local_pharmacy,
-                  color: Colors.white,
-                  size: 26,
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppTheme.sidebarActive,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding: const EdgeInsets.all(8),
+                  child: const Icon(
+                    Icons.local_pharmacy,
+                    color: Colors.white,
+                    size: 22,
+                  ),
                 ),
-                SizedBox(width: 10),
-                Text(
-                  'Pharmacy Manager',
-                  style: TextStyle(
-                    color: AppTheme.sidebarTitle,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Pharmacy Manager',
+                    style: TextStyle(
+                      color: AppTheme.sidebarTitle,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.2,
+                    ),
                   ),
                 ),
               ],
@@ -66,6 +82,16 @@ class AppSidebar extends StatelessWidget {
                               ? AppTheme.sidebarActive
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(10),
+                          boxShadow: active
+                              ? [
+                                  BoxShadow(
+                                    color: AppTheme.sidebarActive
+                                        .withValues(alpha: 0.45),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ]
+                              : null,
                         ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
@@ -113,13 +139,22 @@ class AppSidebar extends StatelessWidget {
                   : name;
               return Row(
                 children: [
-                  const CircleAvatar(
-                    radius: 18,
-                    backgroundColor: AppTheme.sidebarActive,
-                    child: Icon(
-                      Icons.person,
-                      color: Colors.white,
-                      size: 20,
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.35),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: const CircleAvatar(
+                      radius: 18,
+                      backgroundColor: AppTheme.sidebarActive,
+                      child: Icon(
+                        Icons.person,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),

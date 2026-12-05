@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// A colorful solid stat card, like the reference dashboards:
-/// solid color background, white label + big white number,
-/// and a small white icon at the top-right.
+import '../theme/app_theme.dart';
+
+/// A colorful FLAT solid stat card, like the reference dashboards:
+/// flat solid color background, white label + big white number,
+/// and a white icon inside a translucent white circle.
+/// Fades in and rises slightly on first load; cards are staggered
+/// by [index] so they arrive one after another.
 class StatCard extends StatelessWidget {
   final String title;
   final String value;
@@ -10,6 +14,7 @@ class StatCard extends StatelessWidget {
   final Color? accent;
   final String? subtitle;
   final VoidCallback? onTap;
+  final int index;
 
   const StatCard({
     super.key,
@@ -19,6 +24,7 @@ class StatCard extends StatelessWidget {
     this.accent,
     this.subtitle,
     this.onTap,
+    this.index = 0,
   });
 
   @override
@@ -27,16 +33,10 @@ class StatCard extends StatelessWidget {
     final card = Container(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.25),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        boxShadow: [AppTheme.glowShadow(color)],
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -48,15 +48,23 @@ class StatCard extends StatelessWidget {
                   title,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
+                    letterSpacing: 0.2,
                   ),
                 ),
               ),
-              Icon(icon, color: Colors.white, size: 24),
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.22),
+                  shape: BoxShape.circle,
+                ),
+                padding: const EdgeInsets.all(8),
+                child: Icon(icon, color: Colors.white, size: 20),
+              ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -64,17 +72,18 @@ class StatCard extends StatelessWidget {
               value,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
+                fontSize: 30,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
               ),
             ),
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
               subtitle!,
-              style: const TextStyle(
-                color: Colors.white70,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.85),
                 fontSize: 12,
               ),
             ),
@@ -82,11 +91,31 @@ class StatCard extends StatelessWidget {
         ],
       ),
     );
-    if (onTap == null) return card;
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: card,
+    final tappable = onTap == null
+        ? card
+        : InkWell(
+            borderRadius: BorderRadius.circular(AppTheme.radius),
+            onTap: onTap,
+            child: card,
+          );
+    // Gentle staggered entrance: fade in + rise 14px.
+    // The animation builder reads only its own tween value, never
+    // any observable, so it is safe inside an Obx.
+    final delay = (index * 70).clamp(0, 350) / 650;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 650),
+      curve: Interval(delay, 1.0, curve: Curves.easeOutCubic),
+      builder: (context, t, child) {
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 14 * (1 - t)),
+            child: child,
+          ),
+        );
+      },
+      child: tappable,
     );
   }
 }

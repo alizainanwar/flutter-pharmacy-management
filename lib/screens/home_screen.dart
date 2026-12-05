@@ -45,9 +45,13 @@ class HomeScreen extends StatelessWidget {
         children: [
           Text(
             greeting,
-            style: const TextStyle(color: AppTheme.muted, fontSize: 14),
+            style: const TextStyle(
+              color: AppTheme.ink,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           LayoutBuilder(
             builder: (context, constraints) {
               // Phones get one full-width card per row so nothing is
@@ -63,8 +67,8 @@ class HomeScreen extends StatelessWidget {
                 crossAxisCount: cols,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
                 childAspectRatio: aspect,
                 children: [
                   StatCard(
@@ -74,6 +78,7 @@ class HomeScreen extends StatelessWidget {
                     accent: AppTheme.cardGreen,
                     subtitle: 'Total products',
                     onTap: () => nav.select(1),
+                    index: 0,
                   ),
                   StatCard(
                     title: "Today's Sales",
@@ -81,6 +86,7 @@ class HomeScreen extends StatelessWidget {
                     icon: Icons.point_of_sale,
                     accent: AppTheme.cardBlue,
                     subtitle: '${todayOut.length} sales today',
+                    index: 1,
                   ),
                   StatCard(
                     title: 'Sales Of Month',
@@ -88,6 +94,7 @@ class HomeScreen extends StatelessWidget {
                     icon: Icons.bar_chart,
                     accent: AppTheme.cardLightGreen,
                     subtitle: 'This month',
+                    index: 2,
                   ),
                   StatCard(
                     title: 'Stock Shortage',
@@ -96,6 +103,7 @@ class HomeScreen extends StatelessWidget {
                     accent: AppTheme.cardOrange,
                     subtitle: 'Low stock items',
                     onTap: () => nav.select(2),
+                    index: 3,
                   ),
                   StatCard(
                     title: 'Stock Value',
@@ -103,6 +111,7 @@ class HomeScreen extends StatelessWidget {
                     icon: Icons.account_balance_wallet,
                     accent: AppTheme.cardPurple,
                     subtitle: 'At cost price',
+                    index: 4,
                   ),
                   StatCard(
                     title: "Today's Movements",
@@ -110,12 +119,13 @@ class HomeScreen extends StatelessWidget {
                     icon: Icons.swap_horiz,
                     accent: AppTheme.cardTeal,
                     subtitle: 'Stock in + out today',
+                    index: 5,
                   ),
                 ],
               );
             },
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
           LayoutBuilder(
             builder: (context, constraints) {
               final wide = constraints.maxWidth >= 700;
@@ -155,7 +165,7 @@ class HomeScreen extends StatelessWidget {
                 return Column(
                   children: [
                     sellPanel,
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
                     buyPanel,
                   ],
                 );
@@ -164,13 +174,13 @@ class HomeScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: sellPanel),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 16),
                   Expanded(child: buyPanel),
                 ],
               );
             },
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           SectionPanel(
             title: 'Low Stock Medicines',
             icon: Icons.warning_amber_rounded,

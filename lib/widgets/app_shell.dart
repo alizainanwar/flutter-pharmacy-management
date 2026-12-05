@@ -76,7 +76,7 @@ class AppShell extends StatelessWidget {
 }
 
 /// White top bar above the content: page title on the left,
-/// actions (e.g. Add New, refresh) on the right.
+/// a date pill + actions (e.g. Add New, refresh) on the right.
 class _TopBar extends StatelessWidget {
   final String title;
   final List<Widget>? actions;
@@ -88,6 +88,11 @@ class _TopBar extends StatelessWidget {
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: AppTheme.border),
+        ),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -95,11 +100,14 @@ class _TopBar extends StatelessWidget {
               title,
               style: const TextStyle(
                 fontSize: 22,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w800,
                 color: AppTheme.ink,
+                letterSpacing: -0.3,
               ),
             ),
           ),
+          _DatePill(),
+          const SizedBox(width: 10),
           IconButton(
             icon: const Icon(Icons.refresh, color: AppTheme.muted),
             tooltip: 'Refresh',
@@ -107,6 +115,51 @@ class _TopBar extends StatelessWidget {
                 Get.find<InventoryController>().refreshAll(),
           ),
           ...?actions,
+        ],
+      ),
+    );
+  }
+}
+
+String _todayLabel() {
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  final now = DateTime.now();
+  return '${days[now.weekday - 1]}, ${now.day} '
+      '${months[now.month - 1]} ${now.year}';
+}
+
+/// Soft grey pill with a calendar icon and today's date.
+class _DatePill extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: AppTheme.background,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.calendar_today,
+            size: 14,
+            color: AppTheme.muted,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            _todayLabel(),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.muted,
+            ),
+          ),
         ],
       ),
     );
@@ -129,14 +182,19 @@ class AddNewButton extends StatelessWidget {
     return ElevatedButton.icon(
       onPressed: onPressed,
       icon: const Icon(Icons.add, size: 18),
-      label: Text(label),
+      label: Text(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppTheme.primary,
         foregroundColor: Colors.white,
+        elevation: 4,
+        shadowColor: AppTheme.primary.withValues(alpha: 0.45),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       ),
     );
   }

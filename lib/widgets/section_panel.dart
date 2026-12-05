@@ -26,15 +26,9 @@ class SectionPanel extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         border: Border.all(color: AppTheme.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: [AppTheme.softShadow],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -44,18 +38,26 @@ class SectionPanel extends StatelessWidget {
             color: headerColor,
             padding: const EdgeInsets.symmetric(
               horizontal: 16,
-              vertical: 12,
+              vertical: 13,
             ),
             child: Row(
               children: [
-                Icon(icon, color: Colors.white, size: 20),
-                const SizedBox(width: 8),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    shape: BoxShape.circle,
+                  ),
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(icon, color: Colors.white, size: 18),
+                ),
+                const SizedBox(width: 10),
                 Text(
                   title,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
+                    letterSpacing: 0.2,
                   ),
                 ),
               ],
@@ -75,12 +77,22 @@ class SectionPanel extends StatelessWidget {
                 horizontal: 16,
                 vertical: 8,
               ),
-              child: Column(children: children),
+              child: Column(children: _separated(children)),
             ),
         ],
       ),
     );
   }
+}
+
+/// Thin dividers between panel rows, for cleaner separation.
+List<Widget> _separated(List<Widget> items) {
+  final out = <Widget>[];
+  for (var i = 0; i < items.length; i++) {
+    if (i > 0) out.add(const Divider(height: 1, color: AppTheme.border));
+    out.add(items[i]);
+  }
+  return out;
 }
 
 /// One simple row inside a SectionPanel: a label on the left,
@@ -100,7 +112,7 @@ class PanelRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         children: [
           if (icon != null) ...[

@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
 /// Professional pharmacy dashboard look, from the reference designs:
-/// dark navy sidebar, white content area, colorful solid stat cards.
+/// dark navy sidebar, white content area, colorful FLAT solid stat
+/// cards. No gradients anywhere — flat colors, soft shadows, and
+/// clean spacing do the work.
 class AppTheme {
   // Sidebar (very dark navy) + active pill (purple).
   static const sidebarBg = Color(0xFF1A2340);
+  // Slightly darker flat tone for the logo area, for depth.
+  static const sidebarBgDeep = Color(0xFF141C33);
   static const sidebarActive = Color(0xFF6D5DF6);
   static const sidebarText = Color(0xFFB9C0D4);
   static const sidebarTitle = Colors.white;
@@ -16,11 +20,29 @@ class AppTheme {
   static const muted = Color(0xFF64748B);
   static const border = Color(0xFFE5E9F0);
 
+  // One consistent radius and shadow style.
+  static const double radius = 16;
+  static const double radiusSmall = 12;
+
+  /// Soft neutral shadow for white panels.
+  static BoxShadow get softShadow => BoxShadow(
+        color: Colors.black.withValues(alpha: 0.05),
+        blurRadius: 14,
+        offset: const Offset(0, 4),
+      );
+
+  /// Colored glow shadow for a flat solid card of [color].
+  static BoxShadow glowShadow(Color color) => BoxShadow(
+        color: color.withValues(alpha: 0.35),
+        blurRadius: 18,
+        offset: const Offset(0, 8),
+      );
+
   // Primary action (Add New button, form buttons).
   static const primary = Color(0xFF7C3AED);
   static const primaryDark = Color(0xFF6D28D9);
 
-  // Colorful stat cards (solid backgrounds, white text + icons).
+  // Colorful stat cards (FLAT solid backgrounds, white text + icons).
   static const cardGreen = Color(0xFF22C55E);
   static const cardBlue = Color(0xFF3B82F6);
   static const cardLightGreen = Color(0xFF84CC16);
@@ -53,7 +75,7 @@ class AppTheme {
         elevation: 0,
         color: cardBg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(radius),
           side: const BorderSide(color: border),
         ),
       ),
