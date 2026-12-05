@@ -30,6 +30,10 @@ class InventoryController extends GetxController {
 
   int get lowStockCount => products.where((p) => p.isLowStock).length;
 
+  /// Products at or below their low-stock threshold.
+  List<Product> get lowStockProducts =>
+      products.where((p) => p.isLowStock).toList();
+
   int get todaysMovements {
     final now = DateTime.now();
     return movements.where((m) {
@@ -39,6 +43,61 @@ class InventoryController extends GetxController {
           d.month == now.month &&
           d.day == now.day;
     }).length;
+  }
+
+  /// Today's movements, newest first.
+  List<StockMovement> get todaysMovementsList {
+    final now = DateTime.now();
+    final list = movements.where((m) {
+      final d = m.createdAt;
+      return d != null &&
+          d.year == now.year &&
+          d.month == now.month &&
+          d.day == now.day;
+    }).toList();
+    return list;
+  }
+
+  /// Today's sales (out movements) as an amount: price x quantity.
+  double get todaysSalesAmount {
+    final now = DateTime.now();
+    var total = 0.0;
+    for (final m in movements) {
+      final d = m.createdAt;
+      if (m.type == 'out' &&
+          d != null &&
+          d.year == now.year &&
+          d.month == now.month &&
+          d.day == now.day) {
+        total += m.price * m.quantity;
+      }
+    }
+    return total;
+  }
+
+  /// This month's sales (out movements) as an amount.
+  double get monthSalesAmount {
+    final now = DateTime.now();
+    var total = 0.0;
+    for (final m in movements) {
+      final d = m.createdAt;
+      if (m.type == 'out' &&
+          d != null &&
+          d.year == now.year &&
+          d.month == now.month) {
+        total += m.price * m.quantity;
+      }
+    }
+    return total;
+  }
+
+  /// Value of all stock on hand at cost price.
+  double get stockValue {
+    var total = 0.0;
+    for (final p in products) {
+      total += p.costPrice * p.stockQuantity;
+    }
+    return total;
   }
 
   /// Stock on hand for one product, from the loaded movements.

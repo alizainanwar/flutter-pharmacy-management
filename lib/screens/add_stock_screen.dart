@@ -67,6 +67,7 @@ class AddStockScreen extends StatelessWidget {
             const SizedBox(height: 20),
             AppButton(
               label: 'Save Stock',
+              icon: Icons.check,
               onPressed: () async {
                 final quantity =
                     int.tryParse(_quantityController.text.trim()) ?? 0;

@@ -3,11 +3,14 @@ import 'package:get/get.dart';
 
 import '../controllers/auth_controller.dart';
 import '../controllers/inventory_controller.dart';
-import '../services/supabase_service.dart';
+import '../controllers/nav_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/section_panel.dart';
 import '../widgets/stat_card.dart';
-import 'products_screen.dart';
 
+/// Dashboard content shown inside the app shell:
+/// colorful stat cards fed by the real inventory data, plus
+/// Today's Sell / Today's Purchase / Low Stock panels.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -15,152 +18,170 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = Get.find<AuthController>();
     final inventory = Get.find<InventoryController>();
-    final supabase = Get.find<SupabaseService>();
+    final nav = Get.find<NavController>();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pharmacy Management'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Logout',
-            onPressed: () => auth.signOut(),
+    return Obx(() {
+      // Read the observables first, then pass plain values down.
+      final products = inventory.products.toList();
+      final total = inventory.totalProducts;
+      final lowCount = inventory.lowStockCount;
+      final lowProducts = inventory.lowStockProducts;
+      final todayMoves = inventory.todaysMovementsList;
+      final todaySales = inventory.todaysSalesAmount;
+      final monthSales = inventory.monthSalesAmount;
+      final stockValue = inventory.stockValue;
+      final name = auth.displayName.value;
+      final role = auth.displayRole;
+      final greeting = name == null || name.isEmpty
+          ? 'Logged in as $role'
+          : 'Hello, $name • $role';
+      final names = {for (final p in products) p.id: p.name};
+      final todayOut =
+          todayMoves.where((m) => m.type == 'out').toList();
+      final todayIn = todayMoves.where((m) => m.type == 'in').toList();
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            greeting,
+            style: const TextStyle(color: AppTheme.muted, fontSize: 14),
           ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: inventory.refreshAll,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final cols = constraints.maxWidth >= 900
+                  ? 3
+                  : 2;
+              return GridView.count(
+                crossAxisCount: cols,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 14,
+                childAspectRatio: 1.9,
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'Dashboard',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.ink,
-                      ),
-                    ),
+                  StatCard(
+                    title: 'Medicines',
+                    value: '$total',
+                    icon: Icons.medication,
+                    accent: AppTheme.cardGreen,
+                    subtitle: 'Total products',
+                    onTap: () => nav.select(1),
                   ),
-                  Obx(
-                    () => Chip(
-                      label: Text(auth.displayRole.toUpperCase()),
-                      backgroundColor: AppTheme.tealSoft,
-                    ),
+                  StatCard(
+                    title: "Today's Sales",
+                    value: 'Rs ${todaySales.toStringAsFixed(0)}',
+                    icon: Icons.point_of_sale,
+                    accent: AppTheme.cardBlue,
+                    subtitle: '${todayOut.length} sales today',
+                  ),
+                  StatCard(
+                    title: 'Sales Of Month',
+                    value: 'Rs ${monthSales.toStringAsFixed(0)}',
+                    icon: Icons.bar_chart,
+                    accent: AppTheme.cardLightGreen,
+                    subtitle: 'This month',
+                  ),
+                  StatCard(
+                    title: 'Stock Shortage',
+                    value: '$lowCount',
+                    icon: Icons.warning_amber_rounded,
+                    accent: AppTheme.cardOrange,
+                    subtitle: 'Low stock items',
+                    onTap: () => nav.select(2),
+                  ),
+                  StatCard(
+                    title: 'Stock Value',
+                    value: 'Rs ${stockValue.toStringAsFixed(0)}',
+                    icon: Icons.account_balance_wallet,
+                    accent: AppTheme.cardPurple,
+                    subtitle: 'At cost price',
+                  ),
+                  StatCard(
+                    title: "Today's Movements",
+                    value: '${todayMoves.length}',
+                    icon: Icons.swap_horiz,
+                    accent: AppTheme.cardTeal,
+                    subtitle: 'Stock in + out today',
                   ),
                 ],
-              ),
-              const SizedBox(height: 4),
-              Obx(
-                () {
-                  final name = auth.displayName.value;
-                  final role = auth.displayRole;
-                  final text = name == null || name.isEmpty
-                      ? 'Logged in as $role'
-                      : 'Hello, $name • $role';
-                  return Text(
-                    text,
-                    style: const TextStyle(color: AppTheme.muted),
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              if (!supabase.isReady)
-                Card(
-                  elevation: 0,
-                  color: const Color(0xFFFFF7ED),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: Color(0xFFFDBA74)),
-                  ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        Icon(Icons.info_outline, color: AppTheme.amber),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Supabase keys are not added yet. Add the project URL and anon key in lib/config/supabase_config.dart to load live data.',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              if (!supabase.isReady) const SizedBox(height: 16),
-              Obx(
-                () => GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 1.35,
-                  children: [
-                    StatCard(
-                      title: 'Total Products',
-                      value: '${inventory.totalProducts}',
-                      icon: Icons.medication,
-                    ),
-                    StatCard(
-                      title: 'Low Stock',
-                      value: '${inventory.lowStockCount}',
-                      icon: Icons.warning_amber_rounded,
-                      accent: AppTheme.amber,
-                    ),
-                    StatCard(
-                      title: "Today's Movements",
-                      value: '${inventory.todaysMovements}',
-                      icon: Icons.swap_horiz,
-                      accent: AppTheme.tealLight,
-                    ),
-                    Card(
-                      elevation: 0,
-                      color: AppTheme.teal,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(14),
-                        onTap: () => Get.to(() => const ProductsScreen()),
-                        child: const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Text(
-                                'All Products',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                'View stock list →',
-                                style: TextStyle(color: Colors.white70),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              );
+            },
           ),
-        ),
-      ),
-    );
+          const SizedBox(height: 18),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 700;
+              final sellPanel = SectionPanel(
+                title: "Today's Sell",
+                icon: Icons.point_of_sale,
+                headerColor: AppTheme.cardBlue,
+                emptyText: 'No sales today yet.',
+                children: todayOut
+                    .map(
+                      (m) => PanelRow(
+                        label: names[m.productId] ?? 'Medicine',
+                        amount:
+                            '${m.quantity} x Rs ${m.price.toStringAsFixed(0)}',
+                        icon: Icons.remove_circle_outline,
+                      ),
+                    )
+                    .toList(),
+              );
+              final buyPanel = SectionPanel(
+                title: "Today's Purchase",
+                icon: Icons.shopping_cart,
+                headerColor: AppTheme.cardGreen,
+                emptyText: 'No stock arrived today yet.',
+                children: todayIn
+                    .map(
+                      (m) => PanelRow(
+                        label: names[m.productId] ?? 'Medicine',
+                        amount:
+                            '${m.quantity} x Rs ${m.price.toStringAsFixed(0)}',
+                        icon: Icons.add_circle_outline,
+                      ),
+                    )
+                    .toList(),
+              );
+              if (!wide) {
+                return Column(
+                  children: [
+                    sellPanel,
+                    const SizedBox(height: 14),
+                    buyPanel,
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: sellPanel),
+                  const SizedBox(width: 14),
+                  Expanded(child: buyPanel),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 14),
+          SectionPanel(
+            title: 'Low Stock Medicines',
+            icon: Icons.warning_amber_rounded,
+            headerColor: AppTheme.amber,
+            emptyText: 'All medicines are stocked above their threshold.',
+            children: lowProducts
+                .map(
+                  (p) => PanelRow(
+                    label: p.name,
+                    amount: '${p.stockQuantity} / ${p.minStock} ${p.unit}',
+                    icon: Icons.medication,
+                  ),
+                )
+                .toList(),
+          ),
+        ],
+      );
+    });
   }
 }

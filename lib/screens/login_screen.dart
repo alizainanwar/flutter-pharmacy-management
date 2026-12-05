@@ -27,11 +27,11 @@ class LoginScreen extends StatelessWidget {
               const SizedBox(height: 40),
               const CircleAvatar(
                 radius: 40,
-                backgroundColor: AppTheme.tealSoft,
+                backgroundColor: Color(0xFFF3EFFF),
                 child: Icon(
                   Icons.local_pharmacy,
                   size: 44,
-                  color: AppTheme.teal,
+                  color: AppTheme.primary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -79,6 +79,7 @@ class LoginScreen extends StatelessWidget {
               Obx(
                 () => AppButton(
                   label: 'Login',
+                  icon: Icons.login,
                   isLoading: auth.isLoading.value,
                   onPressed: () async {
                     final ok = await auth.signIn(

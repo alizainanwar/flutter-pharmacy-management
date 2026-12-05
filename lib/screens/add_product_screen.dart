@@ -70,6 +70,7 @@ class AddProductScreen extends StatelessWidget {
             const SizedBox(height: 20),
             AppButton(
               label: 'Save Product',
+              icon: Icons.check,
               onPressed: () async {
                 final name = _nameController.text.trim();
                 if (name.isEmpty) {

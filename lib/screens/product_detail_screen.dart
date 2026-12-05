@@ -45,7 +45,7 @@ class ProductDetailScreen extends StatelessWidget {
                 color: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: Colors.grey.shade200),
+                  side: const BorderSide(color: AppTheme.border),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -83,6 +83,7 @@ class ProductDetailScreen extends StatelessWidget {
                   Expanded(
                     child: AppButton(
                       label: 'Add Stock',
+                      icon: Icons.add_circle_outline,
                       onPressed: () =>
                           Get.to(() => AddStockScreen(product: current)),
                     ),
@@ -91,6 +92,7 @@ class ProductDetailScreen extends StatelessWidget {
                   Expanded(
                     child: AppButton(
                       label: 'Sell',
+                      icon: Icons.point_of_sale,
                       secondary: true,
                       onPressed: () =>
                           Get.to(() => SellScreen(product: current)),

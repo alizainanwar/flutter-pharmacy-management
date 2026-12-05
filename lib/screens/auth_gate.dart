@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/auth_controller.dart';
-import 'home_screen.dart';
 import 'login_screen.dart';
+import 'main_screen.dart';
 
-/// Shows Home when a session exists, otherwise the login screen.
+/// Shows the main shell when a session exists, otherwise login.
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -13,7 +13,7 @@ class AuthGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = Get.find<AuthController>();
     return Obx(() {
-      if (auth.isLoggedIn) return const HomeScreen();
+      if (auth.isLoggedIn) return const MainScreen();
       return LoginScreen();
     });
   }

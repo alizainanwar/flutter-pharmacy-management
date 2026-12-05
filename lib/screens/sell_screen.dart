@@ -63,6 +63,7 @@ class SellScreen extends StatelessWidget {
             const SizedBox(height: 20),
             AppButton(
               label: 'Record Sale',
+              icon: Icons.point_of_sale,
               onPressed: () async {
                 final quantity =
                     int.tryParse(_quantityController.text.trim()) ?? 0;

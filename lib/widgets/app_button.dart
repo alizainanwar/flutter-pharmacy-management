@@ -7,6 +7,7 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
   final bool secondary;
+  final IconData? icon;
 
   const AppButton({
     super.key,
@@ -14,6 +15,7 @@ class AppButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.secondary = false,
+    this.icon,
   });
 
   @override
@@ -24,10 +26,10 @@ class AppButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: secondary ? Colors.white : AppTheme.teal,
-          foregroundColor: secondary ? AppTheme.teal : Colors.white,
+          backgroundColor: secondary ? Colors.white : AppTheme.primary,
+          foregroundColor: secondary ? AppTheme.primary : Colors.white,
           side: secondary
-              ? const BorderSide(color: AppTheme.teal)
+              ? const BorderSide(color: AppTheme.primary)
               : null,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -42,12 +44,27 @@ class AppButton extends StatelessWidget {
                   color: Colors.white,
                 ),
               )
-            : Text(
+            : icon == null
+            ? Text(
                 label,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
       ),
     );

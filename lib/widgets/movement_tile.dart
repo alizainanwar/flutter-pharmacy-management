@@ -30,7 +30,7 @@ class MovementTile extends StatelessWidget {
         : isTransfer
         ? Icons.swap_horiz
         : Icons.remove_circle_outline;
-    final color = isIn ? AppTheme.teal : AppTheme.amber;
+    final color = isIn ? AppTheme.cardGreen : AppTheme.cardOrange;
 
     final details = <String>[
       'Rs ${movement.price.toStringAsFixed(0)} each',
@@ -40,16 +40,16 @@ class MovementTile extends StatelessWidget {
     ];
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      margin: const EdgeInsets.only(bottom: 10),
       elevation: 0,
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade200),
+        side: const BorderSide(color: AppTheme.border),
       ),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: AppTheme.tealSoft,
+          backgroundColor: color.withValues(alpha: 0.12),
           child: Icon(icon, color: color),
         ),
         title: Text(
