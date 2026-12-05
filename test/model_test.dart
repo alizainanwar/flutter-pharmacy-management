@@ -51,13 +51,54 @@ void main() {
     });
   });
 
+  group('Product edit', () {
+    test('copyWith keeps id and stock while editing details', () {
+      const product = Product(
+        id: 'p5',
+        name: 'Panadol',
+        category: 'Tablet',
+        unit: 'strip',
+        costPrice: 100,
+        sellPrice: 120,
+        stockQuantity: 50,
+        minStock: 10,
+        supplier: 'ABC Pharma',
+      );
+      final edited = product.copyWith(
+        name: 'Panadol Extra',
+        costPrice: 110,
+        sellPrice: 130,
+        minStock: 5,
+        supplier: 'XYZ Pharma',
+      );
+      expect(edited.id, 'p5');
+      expect(edited.stockQuantity, 50);
+      expect(edited.name, 'Panadol Extra');
+      expect(edited.costPrice, 110.0);
+      expect(edited.sellPrice, 130.0);
+      expect(edited.minStock, 5);
+      expect(edited.supplier, 'XYZ Pharma');
+      expect(product.name, 'Panadol');
+    });
+  });
+
   group('computeOnHandStock', () {
     const product = Product(id: 'p1', name: 'Panadol', stockQuantity: 50);
 
     test('adds ins and subtracts outs and transfers', () {
       final movements = [
-        const StockMovement(id: 'm1', productId: 'p1', type: 'in', quantity: 20),
-        const StockMovement(id: 'm2', productId: 'p1', type: 'out', quantity: 5),
+        const StockMovement(
+          id: 'm1',
+          productId: 'p1',
+          type: 'in',
+          quantity: 20,
+        ),
+        const StockMovement(
+          id: 'm2',
+          productId: 'p1',
+          type: 'out',
+          quantity: 5,
+        ),
         const StockMovement(
           id: 'm3',
           productId: 'p1',
@@ -65,7 +106,12 @@ void main() {
           quantity: 3,
         ),
         // Another product's movements must not count.
-        const StockMovement(id: 'm4', productId: 'p2', type: 'in', quantity: 99),
+        const StockMovement(
+          id: 'm4',
+          productId: 'p2',
+          type: 'in',
+          quantity: 99,
+        ),
       ];
       expect(computeOnHandStock(product, movements), 12);
     });

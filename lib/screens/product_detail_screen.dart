@@ -7,11 +7,13 @@ import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/movement_tile.dart';
 import 'add_stock_screen.dart';
+import 'edit_product_screen.dart';
 import 'sell_screen.dart';
 
 /// Product details, stock on hand and its full stock history,
 /// in the Teacher-app style: a white card with an icon header
 /// and divider-separated detail rows, then the history list.
+/// The pencil in the AppBar opens the edit screen.
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
 
@@ -20,24 +22,33 @@ class ProductDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inventory = Get.find<InventoryController>();
-    return Scaffold(
-      appBar: AppBar(title: Text(product.name)),
-      body: Obx(() {
-        // Read the observables first, then pass plain values down.
-        final allProducts = inventory.products.toList();
-        final allMovements = inventory.movements.toList();
-        final current =
-            allProducts.firstWhereOrNull((p) => p.id == product.id) ??
-            product;
-        final history = allMovements
-            .where((m) => m.productId == product.id)
-            .toList();
-        final lastIn = history.firstWhereOrNull((m) => m.type == 'in');
-        final supplier = current.supplier.isNotEmpty
-            ? current.supplier
-            : (lastIn?.supplier ?? '—');
+    return Obx(() {
+      // Read the observables first, then pass plain values down.
+      final allProducts = inventory.products.toList();
+      final allMovements = inventory.movements.toList();
+      final current =
+          allProducts.firstWhereOrNull((p) => p.id == product.id) ?? product;
+      final history = allMovements
+          .where((m) => m.productId == product.id)
+          .toList();
+      final lastIn = history.firstWhereOrNull((m) => m.type == 'in');
+      final supplier = current.supplier.isNotEmpty
+          ? current.supplier
+          : (lastIn?.supplier ?? '—');
 
-        return Column(
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(current.name),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: 'Edit product',
+              onPressed: () =>
+                  Get.to(() => EditProductScreen(product: current)),
+            ),
+          ],
+        ),
+        body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
@@ -45,8 +56,7 @@ class ProductDetailScreen extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius:
-                      BorderRadius.circular(AppTheme.cardRadius),
+                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
                   boxShadow: [AppTheme.softShadow],
                 ),
                 padding: const EdgeInsets.all(18),
@@ -97,10 +107,14 @@ class ProductDetailScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     const Divider(height: 1, color: AppTheme.border),
                     const SizedBox(height: 6),
-                    _row('Cost price',
-                        'Rs ${current.costPrice.toStringAsFixed(0)}'),
-                    _row('Sell price',
-                        'Rs ${current.sellPrice.toStringAsFixed(0)}'),
+                    _row(
+                      'Cost price',
+                      'Rs ${current.costPrice.toStringAsFixed(0)}',
+                    ),
+                    _row(
+                      'Sell price',
+                      'Rs ${current.sellPrice.toStringAsFixed(0)}',
+                    ),
                     _row(
                       'In stock',
                       '${current.stockQuantity} ${current.unit}',
@@ -184,9 +198,9 @@ class ProductDetailScreen extends StatelessWidget {
                     ),
             ),
           ],
-        );
-      }),
-    );
+        ),
+      );
+    });
   }
 
   Widget _row(String label, String value, {bool highlight = false}) {

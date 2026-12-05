@@ -166,11 +166,7 @@ class InventoryController extends GetxController {
     final current = products.toList();
     products.assignAll(
       current
-          .map(
-            (p) => p.copyWith(
-              stockQuantity: computeOnHandStock(p, moves),
-            ),
-          )
+          .map((p) => p.copyWith(stockQuantity: computeOnHandStock(p, moves)))
           .toList(),
     );
   }
@@ -215,6 +211,41 @@ class InventoryController extends GetxController {
           'created_at': DateTime.now().toIso8601String(),
         });
       }
+      await refreshAll();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Update a product's details. Only the editable fields are
+  /// written — stock_quantity and the legacy `price` column are
+  /// never touched; stock on hand comes from stock movements.
+  Future<bool> updateProduct(
+    Product product, {
+    required String name,
+    String category = '',
+    String unit = 'pcs',
+    double costPrice = 0,
+    double sellPrice = 0,
+    int minStock = 0,
+    String supplier = '',
+  }) async {
+    final client = _service.client;
+    if (client == null || name.trim().isEmpty) return false;
+    try {
+      await client
+          .from('products')
+          .update({
+            'name': name.trim(),
+            'category': category.trim(),
+            'unit': unit.trim().isEmpty ? 'pcs' : unit.trim(),
+            'cost_price': costPrice,
+            'sell_price': sellPrice,
+            'min_stock': minStock,
+            'supplier': supplier.trim(),
+          })
+          .eq('id', product.id);
       await refreshAll();
       return true;
     } catch (_) {

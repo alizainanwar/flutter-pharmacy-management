@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/inventory_controller.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/product_tile.dart';
+import 'edit_product_screen.dart';
 import 'product_detail_screen.dart';
 
 /// Products list content shown inside the app shell.
@@ -48,6 +49,7 @@ class ProductsScreen extends StatelessWidget {
                 inventory.loadMovements();
                 Get.to(() => ProductDetailScreen(product: product));
               },
+              onEdit: () => Get.to(() => EditProductScreen(product: product)),
             );
           },
         ),
