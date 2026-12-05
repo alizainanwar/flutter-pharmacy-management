@@ -6,6 +6,7 @@ import '../controllers/inventory_controller.dart';
 import '../controllers/nav_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dashboard_section.dart';
+import '../widgets/horizontal_card_row.dart';
 import '../widgets/quick_access_card.dart';
 import '../widgets/section_panel.dart';
 import '../widgets/stat_card.dart';
@@ -176,10 +177,11 @@ class HomeScreen extends StatelessWidget {
       return LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
-          // Quick Access: 2 columns on phones, 3 on desktop.
-          final qaCols = width >= 900 ? 3 : 2;
-          // Stat cards: 1 per row on phones, 2 on tablets, 3 desktop.
-          final statCols = width >= 900 ? 3 : width >= 560 ? 2 : 1;
+          // Horizontal scroll rows: card width chosen so 2+ cards
+          // are visible at once with a slight peek of the next
+          // one, hinting that the row scrolls sideways.
+          final qaCardWidth = width >= 900 ? 210.0 : 150.0;
+          final statCardWidth = width >= 900 ? 240.0 : 170.0;
           final panelsWide = width >= 700;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,13 +193,23 @@ class HomeScreen extends StatelessWidget {
               DashboardSection(
                 title: 'Quick Access',
                 color: Colors.white,
-                children: _cardRows(quickAccess, qaCols),
+                children: [
+                  HorizontalCardRow(
+                    cardWidth: qaCardWidth,
+                    children: quickAccess,
+                  ),
+                ],
               ),
               const SizedBox(height: 24),
               DashboardSection(
                 title: 'Overview',
                 color: AppTheme.pastel(AppTheme.primary),
-                children: _cardRows(stats, statCols),
+                children: [
+                  HorizontalCardRow(
+                    cardWidth: statCardWidth,
+                    children: stats,
+                  ),
+                ],
               ),
               const SizedBox(height: 24),
               DashboardSection(
@@ -247,36 +259,6 @@ class HomeScreen extends StatelessWidget {
       );
     });
   }
-}
-
-/// Chunk [cards] into rows of [cols] cards each, so every card
-/// sizes to its content — no fixed aspect ratio, so nothing can
-/// be clipped on a phone (the old 3.4 aspect cut the stat-card
-/// numbers off at the bottom).
-List<Widget> _cardRows(List<Widget> cards, int cols) {
-  final rows = <Widget>[];
-  for (var i = 0; i < cards.length; i += cols) {
-    final end = (i + cols).clamp(0, cards.length);
-    final chunk = cards.sublist(i, end);
-    rows.add(
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var j = 0; j < chunk.length; j++) ...[
-            if (j > 0) const SizedBox(width: 16),
-            Expanded(child: chunk[j]),
-          ],
-          // Fill a short last row so its cards keep their width.
-          for (var k = chunk.length; k < cols; k++) ...[
-            const SizedBox(width: 16),
-            const Expanded(child: SizedBox()),
-          ],
-        ],
-      ),
-    );
-    if (end < cards.length) rows.add(const SizedBox(height: 16));
-  }
-  return rows;
 }
 
 /// Greeting header: circular avatar with a purple ring, the
