@@ -10,6 +10,11 @@ import 'app_sidebar.dart';
 /// sidebar docked on the left. Narrow screens (phone) show a
 /// top bar with a menu button that opens the same sidebar
 /// as a drawer.
+///
+/// The top bar is premium Teacher style on both: white with a
+/// soft shadow, a purple accent bar + bold title, a pastel date
+/// pill, a circular refresh button, and a glowing purple
+/// "Add New" button.
 class AppShell extends StatelessWidget {
   final String title;
   final Widget child;
@@ -53,15 +58,16 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        title: Text(title),
+        centerTitle: false,
+        titleSpacing: 4,
+        elevation: 2,
+        shadowColor: Colors.black.withValues(alpha: 0.06),
+        title: _TitleBlock(title: title, fontSize: 20),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
-            onPressed: () =>
-                Get.find<InventoryController>().refreshAll(),
-          ),
+          const _RefreshButton(),
+          const SizedBox(width: 6),
           ...?actions,
+          const SizedBox(width: 8),
         ],
       ),
       drawer: const Drawer(
@@ -76,8 +82,10 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// White top bar above the content: page title on the left,
-/// a date pill + actions (e.g. Add New, refresh) on the right.
+/// White top bar above the content on wide screens: bold title
+/// with a purple accent bar on the left, a pastel date pill,
+/// a circular refresh button and actions (e.g. Add New) on the
+/// right. Soft shadow underneath, like the cards below it.
 class _TopBar extends StatelessWidget {
   final String title;
   final List<Widget>? actions;
@@ -88,36 +96,70 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: const BoxDecoration(
-        border: Border(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      decoration: BoxDecoration(
+        border: const Border(
           bottom: BorderSide(color: AppTheme.border),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.ink,
-                letterSpacing: -0.3,
-              ),
-            ),
+            child: _TitleBlock(title: title, fontSize: 22),
           ),
-          _DatePill(),
+          const _DatePill(),
           const SizedBox(width: 10),
-          IconButton(
-            icon: const Icon(Icons.refresh, color: AppTheme.muted),
-            tooltip: 'Refresh',
-            onPressed: () =>
-                Get.find<InventoryController>().refreshAll(),
-          ),
+          const _RefreshButton(),
+          const SizedBox(width: 10),
           ...?actions,
         ],
       ),
+    );
+  }
+}
+
+/// Page title with a small purple vertical bar, like the
+/// "Quick Access" / "Overview" section headers. The text
+/// ellipsises instead of overflowing on narrow screens.
+class _TitleBlock extends StatelessWidget {
+  final String title;
+  final double fontSize;
+
+  const _TitleBlock({required this.title, required this.fontSize});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 22,
+          decoration: BoxDecoration(
+            color: AppTheme.primary,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            title,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.ink,
+              letterSpacing: -0.3,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -133,16 +175,17 @@ String _todayLabel() {
       '${months[now.month - 1]} ${now.year}';
 }
 
-/// Soft grey pill with a calendar icon and today's date.
+/// Soft pastel-purple pill with a calendar icon and today's date.
 class _DatePill extends StatelessWidget {
+  const _DatePill();
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.background,
+        color: AppTheme.pastel(AppTheme.primary),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -150,15 +193,15 @@ class _DatePill extends StatelessWidget {
           const Icon(
             Icons.calendar_today,
             size: 14,
-            color: AppTheme.muted,
+            color: AppTheme.primary,
           ),
           const SizedBox(width: 6),
           Text(
             _todayLabel(),
             style: const TextStyle(
               fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.muted,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.ink,
             ),
           ),
         ],
@@ -167,9 +210,42 @@ class _DatePill extends StatelessWidget {
   }
 }
 
-/// Purple pill "Add New" button for the top bar, with a + icon.
-/// On narrow phones it shrinks to just a purple + circle so the
-/// page title is not squeezed and truncated in the AppBar.
+/// Refresh as a clean circular button in a light pastel tint,
+/// instead of a bare icon.
+class _RefreshButton extends StatelessWidget {
+  const _RefreshButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTheme.pastel(AppTheme.primary),
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Get.find<InventoryController>().refreshAll(),
+        customBorder: const CircleBorder(),
+        child: Tooltip(
+          message: 'Refresh',
+          child: Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.refresh,
+              size: 20,
+              color: AppTheme.primary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Purple pill "Add New" button for the top bar, with a + icon
+/// and a soft purple glow. On narrow phones it shrinks to just
+/// a purple + circle so the page title is not squeezed and
+/// truncated in the AppBar.
 class AddNewButton extends StatelessWidget {
   final VoidCallback onPressed;
   final String label;
@@ -217,7 +293,7 @@ class AddNewButton extends StatelessWidget {
         elevation: 4,
         shadowColor: AppTheme.primary.withValues(alpha: 0.45),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       ),
