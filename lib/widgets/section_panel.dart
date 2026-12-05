@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// A white Teacher-style panel: large rounded corners, soft
-/// shadow, and a header with the icon in a colored rounded
-/// square next to a bold black title. Body is a simple list
-/// of rows separated by thin dividers.
+/// A Teacher-style panel with its OWN look, deliberately a
+/// little different from the Quick Access / Overview cards
+/// above it: the panel stays WHITE, but gets a thick colored
+/// accent edge on the left (its accent color), a glowing
+/// colored icon square, and a header with the purple accent
+/// bar + bold black title. Rows are separated by thin
+/// dividers; the key amount sits in a small colored pill.
+/// All colors are FLAT solid — no gradients.
 class SectionPanel extends StatelessWidget {
   final String title;
   final IconData icon;
@@ -28,6 +32,9 @@ class SectionPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border(
+          left: BorderSide(color: headerColor, width: 6),
+        ),
         boxShadow: [AppTheme.softShadow],
       ),
       child: Column(
@@ -38,21 +45,33 @@ class SectionPanel extends StatelessWidget {
             child: Row(
               children: [
                 Container(
+                  width: 4,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: AppTheme.primary,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
                   decoration: BoxDecoration(
                     color: headerColor,
                     borderRadius: BorderRadius.circular(12),
+                    boxShadow: [AppTheme.glowShadow(headerColor)],
                   ),
                   padding: const EdgeInsets.all(8),
                   child: Icon(icon, color: Colors.white, size: 20),
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: AppTheme.ink,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      color: AppTheme.ink,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
               ],
@@ -91,47 +110,76 @@ List<Widget> _separated(List<Widget> items) {
   return out;
 }
 
-/// One simple row inside a SectionPanel: a label on the left,
-/// an amount on the right.
+/// One row inside a SectionPanel: a bold product name on the
+/// left, the key amount on the right. When [amountColor] is
+/// given (the panel's accent), the leading icon takes that
+/// color and the amount sits in a small colored pill; otherwise
+/// they stay muted/ink, as before.
 class PanelRow extends StatelessWidget {
   final String label;
   final String amount;
   final IconData? icon;
+  final Color? amountColor;
 
   const PanelRow({
     super.key,
     required this.label,
     required this.amount,
     this.icon,
+    this.amountColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final accent = amountColor;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 16, color: AppTheme.muted),
+            Icon(icon, size: 16, color: accent ?? AppTheme.muted),
             const SizedBox(width: 8),
           ],
           Expanded(
             child: Text(
               label,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 14,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.ink,
               ),
             ),
           ),
-          Text(
-            amount,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.ink,
+          const SizedBox(width: 8),
+          if (accent != null)
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 5,
+              ),
+              decoration: BoxDecoration(
+                color: AppTheme.pastel(accent),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                amount,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: accent,
+                ),
+              ),
+            )
+          else
+            Text(
+              amount,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.ink,
+              ),
             ),
-          ),
         ],
       ),
     );

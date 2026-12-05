@@ -153,6 +153,7 @@ class HomeScreen extends StatelessWidget {
                 amount:
                     '${m.quantity} x Rs ${m.price.toStringAsFixed(0)}',
                 icon: Icons.remove_circle_outline,
+                amountColor: AppTheme.cardBlue,
               ),
             )
             .toList(),
@@ -169,6 +170,7 @@ class HomeScreen extends StatelessWidget {
                 amount:
                     '${m.quantity} x Rs ${m.price.toStringAsFixed(0)}',
                 icon: Icons.add_circle_outline,
+                amountColor: AppTheme.cardGreen,
               ),
             )
             .toList(),
@@ -247,6 +249,7 @@ class HomeScreen extends StatelessWidget {
                             amount:
                                 '${p.stockQuantity} / ${p.minStock} ${p.unit}',
                             icon: Icons.medication,
+                            amountColor: AppTheme.amber,
                           ),
                         )
                         .toList(),
