@@ -50,16 +50,22 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 16),
           LayoutBuilder(
             builder: (context, constraints) {
-              final cols = constraints.maxWidth >= 900
-                  ? 3
-                  : 2;
+              // Phones get one full-width card per row so nothing is
+              // cramped or cut off; tablets get 2, desktop gets 3.
+              final width = constraints.maxWidth;
+              final cols = width >= 900 ? 3 : width >= 560 ? 2 : 1;
+              final aspect = cols == 1
+                  ? 3.4
+                  : cols == 2
+                  ? 1.7
+                  : 1.9;
               return GridView.count(
                 crossAxisCount: cols,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 14,
                 crossAxisSpacing: 14,
-                childAspectRatio: 1.9,
+                childAspectRatio: aspect,
                 children: [
                   StatCard(
                     title: 'Medicines',

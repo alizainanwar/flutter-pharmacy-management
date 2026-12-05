@@ -53,7 +53,15 @@ class AppShell extends StatelessWidget {
       backgroundColor: AppTheme.background,
       appBar: AppBar(
         title: Text(title),
-        actions: actions,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh',
+            onPressed: () =>
+                Get.find<InventoryController>().refreshAll(),
+          ),
+          ...?actions,
+        ],
       ),
       drawer: const Drawer(
         backgroundColor: AppTheme.sidebarBg,
