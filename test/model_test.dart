@@ -99,14 +99,13 @@ void main() {
       final movement = StockMovement.fromMap({
         'id': 'm1',
         'product_id': 'p1',
-        'type': 'out',
+        'movement_type': 'out',
         'quantity': 10,
         'price': 150,
-        'supplier': 'ABC Pharma',
-        'shop_id': 's1',
+        'source': 'ABC Pharma',
         'sold_by': 'Ali Zain Anwar',
         'sold_by_id': 'u1',
-        'note': 'Sale to Shop A',
+        'reference': 'Sale to Shop A',
         'created_at': '2026-12-04T10:00:00Z',
       });
       expect(movement.type, 'out');

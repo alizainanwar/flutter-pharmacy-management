@@ -1,6 +1,7 @@
 /// One stock movement: in from a supplier, out to a shop, or a transfer.
-/// Table columns: product_id, type (in/out/transfer), quantity, price,
-/// supplier, shop_id, sold_by, sold_by_id, note, created_at.
+/// Real table columns: product_id, movement_type (in/out/transfer),
+/// quantity, price, source, destination, reference, created_by,
+/// sold_by, sold_by_id, created_at.
 ///
 /// `price` is the price at which THIS movement/sale happened — the
 /// seller can raise or lower it from the product's default sell price
@@ -55,14 +56,13 @@ class StockMovement {
     return {
       'id': id,
       'product_id': productId,
-      'type': type,
+      'movement_type': type,
       'quantity': quantity,
       'price': price,
-      'supplier': supplier,
-      'shop_id': shopId,
+      'source': supplier,
       'sold_by': soldBy,
       'sold_by_id': soldById,
-      'note': note,
+      'reference': note,
       'created_at': createdAt?.toIso8601String(),
     };
   }

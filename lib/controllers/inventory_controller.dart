@@ -148,11 +148,11 @@ class InventoryController extends GetxController {
       if (openingStock > 0) {
         await client.from('stock_movements').insert({
           'product_id': row['id'].toString(),
-          'type': 'in',
+          'movement_type': 'in',
           'quantity': openingStock,
           'price': costPrice,
-          'supplier': supplier.trim(),
-          'note': 'Opening stock',
+          'source': supplier.trim(),
+          'reference': 'Opening stock',
           'created_at': DateTime.now().toIso8601String(),
         });
       }
@@ -177,11 +177,11 @@ class InventoryController extends GetxController {
     try {
       await client.from('stock_movements').insert({
         'product_id': productId,
-        'type': 'in',
+        'movement_type': 'in',
         'quantity': quantity,
         'price': cost,
-        'supplier': supplier.trim(),
-        'note': note.trim(),
+        'source': supplier.trim(),
+        'reference': note.trim(),
         'created_at': (date ?? DateTime.now()).toIso8601String(),
       });
       await refreshAll();
@@ -210,12 +210,12 @@ class InventoryController extends GetxController {
     try {
       await client.from('stock_movements').insert({
         'product_id': product.id,
-        'type': 'out',
+        'movement_type': 'out',
         'quantity': quantity,
         'price': price,
         'sold_by': soldBy,
-        'sold_by_id': soldById ?? '',
-        'note': note.trim(),
+        'sold_by_id': soldById,
+        'reference': note.trim(),
         'created_at': DateTime.now().toIso8601String(),
       });
       await refreshAll();
