@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 /// Professional pharmacy dashboard look, from the reference designs:
 /// dark navy sidebar, white content area, colorful FLAT solid stat
-/// cards. No gradients anywhere — flat colors, soft shadows, and
-/// clean spacing do the work.
+/// cards, plus the Teacher-app dashboard style: very light lavender
+/// background, a solid purple welcome hero card, and pastel Quick
+/// Access cards. No gradients anywhere — flat colors, soft shadows,
+/// and clean spacing do the work.
 class AppTheme {
   // Sidebar (very dark navy) + active pill (purple).
   static const sidebarBg = Color(0xFF1A2340);
@@ -13,12 +15,15 @@ class AppTheme {
   static const sidebarText = Color(0xFFB9C0D4);
   static const sidebarTitle = Colors.white;
 
-  // Content area.
-  static const background = Color(0xFFF4F6FB);
+  // Content area (very light lavender, like the Teacher app).
+  static const background = Color(0xFFF5F6FA);
   static const cardBg = Colors.white;
   static const ink = Color(0xFF0F172A);
   static const muted = Color(0xFF64748B);
   static const border = Color(0xFFE5E9F0);
+
+  // Solid purple of the welcome hero card (flat, no gradient).
+  static const heroPurple = Color(0xFF7C6CF0);
 
   // One consistent radius and shadow style.
   static const double radius = 16;
@@ -49,6 +54,7 @@ class AppTheme {
   static const cardOrange = Color(0xFFF97316);
   static const cardPurple = Color(0xFFA855F7);
   static const cardTeal = Color(0xFF14B8A6);
+  static const cardPink = Color(0xFFEC4899);
 
   // Kept for existing widgets / status colours.
   static const teal = Color(0xFF0F766E);

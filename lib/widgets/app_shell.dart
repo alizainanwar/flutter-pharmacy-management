@@ -167,6 +167,8 @@ class _DatePill extends StatelessWidget {
 }
 
 /// Purple pill "Add New" button for the top bar, with a + icon.
+/// On narrow phones it shrinks to just a purple + circle so the
+/// page title is not squeezed and truncated in the AppBar.
 class AddNewButton extends StatelessWidget {
   final VoidCallback onPressed;
   final String label;
@@ -179,6 +181,28 @@ class AddNewButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final narrow = MediaQuery.of(context).size.width < 600;
+    if (narrow) {
+      return IconButton(
+        onPressed: onPressed,
+        tooltip: label,
+        icon: Container(
+          decoration: BoxDecoration(
+            color: AppTheme.primary,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.primary.withValues(alpha: 0.45),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(8),
+          child: const Icon(Icons.add, size: 20, color: Colors.white),
+        ),
+      );
+    }
     return ElevatedButton.icon(
       onPressed: onPressed,
       icon: const Icon(Icons.add, size: 18),
