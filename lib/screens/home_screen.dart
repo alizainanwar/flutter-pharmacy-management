@@ -5,6 +5,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/inventory_controller.dart';
 import '../controllers/nav_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/dashboard_section.dart';
 import '../widgets/quick_access_card.dart';
 import '../widgets/section_panel.dart';
 import '../widgets/stat_card.dart';
@@ -186,51 +187,59 @@ class HomeScreen extends StatelessWidget {
               _GreetingHeader(name: displayName),
               const SizedBox(height: 16),
               const _WelcomeHeroCard(),
-              const SizedBox(height: 22),
-              const _SectionTitle('Quick Access'),
-              const SizedBox(height: 12),
-              ..._cardRows(quickAccess, qaCols),
-              const SizedBox(height: 22),
-              const _SectionTitle('Overview'),
-              const SizedBox(height: 12),
-              ..._cardRows(stats, statCols),
-              const SizedBox(height: 22),
-              const _SectionTitle("Today's Activity"),
-              const SizedBox(height: 12),
-              if (panelsWide)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: sellPanel),
-                    const SizedBox(width: 16),
-                    Expanded(child: buyPanel),
-                  ],
-                )
-              else
-                Column(
-                  children: [
-                    sellPanel,
-                    const SizedBox(height: 16),
-                    buyPanel,
-                  ],
-                ),
-              const SizedBox(height: 16),
-              SectionPanel(
-                title: 'Low Stock Medicines',
-                icon: Icons.warning_amber_rounded,
-                headerColor: AppTheme.amber,
-                emptyText:
-                    'All medicines are stocked above their threshold.',
-                children: lowProducts
-                    .map(
-                      (p) => PanelRow(
-                        label: p.name,
-                        amount:
-                            '${p.stockQuantity} / ${p.minStock} ${p.unit}',
-                        icon: Icons.medication,
-                      ),
+              const SizedBox(height: 24),
+              DashboardSection(
+                title: 'Quick Access',
+                color: Colors.white,
+                children: _cardRows(quickAccess, qaCols),
+              ),
+              const SizedBox(height: 24),
+              DashboardSection(
+                title: 'Overview',
+                color: AppTheme.pastel(AppTheme.primary),
+                children: _cardRows(stats, statCols),
+              ),
+              const SizedBox(height: 24),
+              DashboardSection(
+                title: "Today's Activity",
+                color: Colors.white,
+                children: [
+                  if (panelsWide)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: sellPanel),
+                        const SizedBox(width: 16),
+                        Expanded(child: buyPanel),
+                      ],
                     )
-                    .toList(),
+                  else
+                    Column(
+                      children: [
+                        sellPanel,
+                        const SizedBox(height: 16),
+                        buyPanel,
+                      ],
+                    ),
+                  const SizedBox(height: 16),
+                  SectionPanel(
+                    title: 'Low Stock Medicines',
+                    icon: Icons.warning_amber_rounded,
+                    headerColor: AppTheme.amber,
+                    emptyText:
+                        'All medicines are stocked above their threshold.',
+                    children: lowProducts
+                        .map(
+                          (p) => PanelRow(
+                            label: p.name,
+                            amount:
+                                '${p.stockQuantity} / ${p.minStock} ${p.unit}',
+                            icon: Icons.medication,
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ],
               ),
             ],
           );
@@ -268,40 +277,6 @@ List<Widget> _cardRows(List<Widget> cards, int cols) {
     if (end < cards.length) rows.add(const SizedBox(height: 16));
   }
   return rows;
-}
-
-/// Section header: a small purple vertical bar + bold black text,
-/// like the "Quick Access" header in the reference.
-class _SectionTitle extends StatelessWidget {
-  final String title;
-
-  const _SectionTitle(this.title);
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 20,
-          decoration: BoxDecoration(
-            color: AppTheme.primary,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(
-            color: AppTheme.ink,
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 /// Greeting header: circular avatar with a purple ring, the
