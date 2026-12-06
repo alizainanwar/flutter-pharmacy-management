@@ -179,10 +179,9 @@ class HomeScreen extends StatelessWidget {
       return LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
-          // Horizontal scroll rows: card width chosen so 2+ cards
-          // are visible at once with a slight peek of the next
-          // one, hinting that the row scrolls sideways.
-          final qaCardWidth = width >= 900 ? 210.0 : 150.0;
+          // Quick Access is a plain 2-column grid, like it was
+          // before the horizontal-scroll change. The Overview
+          // row stays horizontal and drifts on its own.
           final statCardWidth = width >= 900 ? 240.0 : 170.0;
           final panelsWide = width >= 700;
           return Column(
@@ -196,9 +195,21 @@ class HomeScreen extends StatelessWidget {
                 title: 'Quick Access',
                 color: Colors.white,
                 children: [
-                  HorizontalCardRow(
-                    cardWidth: qaCardWidth,
-                    children: quickAccess,
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      // Tall enough for the icon row + title +
+                      // subtitle, even when the subtitle wraps
+                      // to two lines on a narrow phone.
+                      mainAxisExtent: 148,
+                    ),
+                    itemCount: quickAccess.length,
+                    itemBuilder: (context, index) => quickAccess[index],
                   ),
                 ],
               ),
@@ -209,6 +220,7 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   HorizontalCardRow(
                     cardWidth: statCardWidth,
+                    autoScroll: true,
                     children: stats,
                   ),
                 ],

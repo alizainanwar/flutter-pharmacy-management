@@ -5,6 +5,7 @@ import 'package:flutter_pharmacy_management/models/invoice.dart';
 import 'package:flutter_pharmacy_management/models/product.dart';
 import 'package:flutter_pharmacy_management/models/stock_movement.dart';
 import 'package:flutter_pharmacy_management/widgets/app_button.dart';
+import 'package:flutter_pharmacy_management/widgets/horizontal_card_row.dart';
 import 'package:flutter_pharmacy_management/widgets/invoice_tile.dart';
 import 'package:flutter_pharmacy_management/widgets/movement_tile.dart';
 import 'package:flutter_pharmacy_management/widgets/price_field.dart';
@@ -158,5 +159,112 @@ void main() {
     expect(find.text('Rs 1500'), findsOneWidget);
     await tester.tap(find.text('INV-20261206-0001'));
     expect(tapped, isTrue);
+  });
+
+  testWidgets('HorizontalCardRow without autoScroll shows each card once', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 300,
+            child: HorizontalCardRow(
+              cardWidth: 150,
+              children: const [
+                Text('A'),
+                Text('B'),
+                Text('C'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('C'), findsOneWidget);
+  });
+
+  testWidgets('HorizontalCardRow autoScroll drifts forward on its own', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 300,
+            child: HorizontalCardRow(
+              cardWidth: 150,
+              autoScroll: true,
+              children: const [
+                Text('A'),
+                Text('B'),
+                Text('C'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    // The cards are laid out twice so the row can loop.
+    expect(find.text('A'), findsNWidgets(2));
+    final scrollView =
+        tester.widget<SingleChildScrollView>(find.byType(SingleChildScrollView));
+    final controller = scrollView.controller!;
+    expect(controller.offset, 0);
+    // Pump in small steps: one long pump only fires the drift
+    // timer once in the test's fake clock.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    // ~0.6 px every 16 ms is about 35 px in a second.
+    expect(controller.offset, greaterThan(10));
+    expect(controller.offset, lessThan(100));
+  });
+
+  testWidgets('HorizontalCardRow autoScroll pauses on drag, resumes later', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 300,
+            child: HorizontalCardRow(
+              cardWidth: 150,
+              autoScroll: true,
+              children: const [
+                Text('A'),
+                Text('B'),
+                Text('C'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final scrollView =
+        tester.widget<SingleChildScrollView>(find.byType(SingleChildScrollView));
+    final controller = scrollView.controller!;
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(-80, 0),
+    );
+    await tester.pumpAndSettle();
+    final pausedOffset = controller.offset;
+    // Still paused 1 s after the drag ended (resume takes 3 s).
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(controller.offset, pausedOffset);
+    // After the 3 s resume delay the drift starts again.
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(controller.offset, greaterThan(pausedOffset));
   });
 }
