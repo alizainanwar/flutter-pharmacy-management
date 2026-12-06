@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:web/web.dart' as web;
 
 import '../controllers/inventory_controller.dart';
 import '../controllers/shop_controller.dart';
 import '../controllers/transfer_controller.dart';
 import '../models/invoice.dart';
 import '../theme/app_theme.dart';
+import '../utils/web_print.dart';
 import '../widgets/app_button.dart';
 import '../widgets/form_card.dart';
 
@@ -202,15 +202,15 @@ class InvoiceDetailScreen extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 20),
-              AppButton(
-                label: 'Print invoice',
-                icon: Icons.print,
-                secondary: true,
-                onPressed: () {
-                  if (kIsWeb) web.window.print();
-                },
-              ),
+              if (kIsWeb) ...[
+                const SizedBox(height: 20),
+                AppButton(
+                  label: 'Print invoice',
+                  icon: Icons.print,
+                  secondary: true,
+                  onPressed: printInvoicePage,
+                ),
+              ],
             ],
           ),
         ),
