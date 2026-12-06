@@ -13,10 +13,10 @@ import '../widgets/stat_card.dart';
 
 /// Dashboard in the Teacher-app style the owner asked for:
 /// greeting header (avatar + Good Morning + real name + bell),
-/// the purple Welcome Back hero card with the Overview stat
-/// cards scrolling inside it, pastel Quick Access cards, then
-/// the Overview row again and the Today's Sell / Purchase /
-/// Low Stock panels.
+/// the purple Welcome Back hero card in its original size,
+/// a compact Overview row right below the hero card, pastel
+/// Quick Access cards, then the Overview row again and the
+/// Today's Sell / Purchase / Low Stock panels.
 /// All colors are FLAT solid — no gradients.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -90,58 +90,70 @@ class HomeScreen extends StatelessWidget {
         ),
       ];
 
-      final stats = <Widget>[
-        StatCard(
-          title: 'Medicines',
-          value: '$total',
-          icon: Icons.medication,
-          accent: AppTheme.cardGreen,
-          subtitle: 'Total products',
-          onTap: () => nav.select(1),
-          index: 0,
-        ),
-        StatCard(
-          title: "Today's Sales",
-          value: 'Rs ${todaySales.toStringAsFixed(0)}',
-          icon: Icons.point_of_sale,
-          accent: AppTheme.cardBlue,
-          subtitle: '${todayOut.length} sales today',
-          index: 1,
-        ),
-        StatCard(
-          title: 'Sales Of Month',
-          value: 'Rs ${monthSales.toStringAsFixed(0)}',
-          icon: Icons.bar_chart,
-          accent: AppTheme.cardLightGreen,
-          subtitle: 'This month',
-          index: 2,
-        ),
-        StatCard(
-          title: 'Stock Shortage',
-          value: '$lowCount',
-          icon: Icons.warning_amber_rounded,
-          accent: AppTheme.cardOrange,
-          subtitle: 'Low stock items',
-          onTap: () => nav.select(2),
-          index: 3,
-        ),
-        StatCard(
-          title: 'Stock Value',
-          value: 'Rs ${stockValue.toStringAsFixed(0)}',
-          icon: Icons.account_balance_wallet,
-          accent: AppTheme.cardPurple,
-          subtitle: 'At cost price',
-          index: 4,
-        ),
-        StatCard(
-          title: "Today's Movements",
-          value: '${todayMoves.length}',
-          icon: Icons.swap_horiz,
-          accent: AppTheme.cardTeal,
-          subtitle: 'Stock in + out today',
-          index: 5,
-        ),
-      ];
+      // The same 6 stat cards in two sizes: full size for the
+      // Overview section below, compact for the small row that
+      // sits right under the Welcome Back hero card.
+      List<Widget> buildStats({required bool compact}) => <Widget>[
+            StatCard(
+              title: 'Medicines',
+              value: '$total',
+              icon: Icons.medication,
+              accent: AppTheme.cardGreen,
+              subtitle: 'Total products',
+              onTap: () => nav.select(1),
+              index: 0,
+              compact: compact,
+            ),
+            StatCard(
+              title: "Today's Sales",
+              value: 'Rs ${todaySales.toStringAsFixed(0)}',
+              icon: Icons.point_of_sale,
+              accent: AppTheme.cardBlue,
+              subtitle: '${todayOut.length} sales today',
+              index: 1,
+              compact: compact,
+            ),
+            StatCard(
+              title: 'Sales Of Month',
+              value: 'Rs ${monthSales.toStringAsFixed(0)}',
+              icon: Icons.bar_chart,
+              accent: AppTheme.cardLightGreen,
+              subtitle: 'This month',
+              index: 2,
+              compact: compact,
+            ),
+            StatCard(
+              title: 'Stock Shortage',
+              value: '$lowCount',
+              icon: Icons.warning_amber_rounded,
+              accent: AppTheme.cardOrange,
+              subtitle: 'Low stock items',
+              onTap: () => nav.select(2),
+              index: 3,
+              compact: compact,
+            ),
+            StatCard(
+              title: 'Stock Value',
+              value: 'Rs ${stockValue.toStringAsFixed(0)}',
+              icon: Icons.account_balance_wallet,
+              accent: AppTheme.cardPurple,
+              subtitle: 'At cost price',
+              index: 4,
+              compact: compact,
+            ),
+            StatCard(
+              title: "Today's Movements",
+              value: '${todayMoves.length}',
+              icon: Icons.swap_horiz,
+              accent: AppTheme.cardTeal,
+              subtitle: 'Stock in + out today',
+              index: 5,
+              compact: compact,
+            ),
+          ];
+
+      final stats = buildStats(compact: false);
+      final compactStats = buildStats(compact: true);
 
       final sellPanel = SectionPanel(
         title: "Today's Sell",
@@ -183,17 +195,24 @@ class HomeScreen extends StatelessWidget {
           final width = constraints.maxWidth;
           // Quick Access is a plain 2-column grid, like it was
           // before the horizontal-scroll change. The Overview
-          // row stays horizontal and drifts on its own.
+          // rows stay horizontal and drift on their own; the
+          // compact row under the hero uses narrower cards.
           final statCardWidth = width >= 900 ? 240.0 : 170.0;
+          final compactStatCardWidth = width >= 900 ? 200.0 : 140.0;
           final panelsWide = width >= 700;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _GreetingHeader(name: displayName),
               const SizedBox(height: 16),
-              _WelcomeHeroCard(
-                stats: stats,
-                statCardWidth: statCardWidth,
+              const _WelcomeHeroCard(),
+              // The compact Overview row starts just after the
+              // Welcome Back card ends, with only a small gap.
+              const SizedBox(height: 12),
+              HorizontalCardRow(
+                cardWidth: compactStatCardWidth,
+                autoScroll: true,
+                children: compactStats,
               ),
               const SizedBox(height: 24),
               DashboardSection(
@@ -379,18 +398,10 @@ class _GreetingHeader extends StatelessWidget {
 /// a translucent date pill, big "Welcome Back!", a subtitle,
 /// and a medication icon in a translucent white rounded square.
 /// Large translucent circles decorate the flat purple background.
-/// The Overview stat cards also scroll inside the card, in front
-/// of the "Welcome Back!" text, on the same slow auto-scroll loop
-/// as the Overview section below. The white stat cards stay
-/// readable on the purple background.
+/// Exactly the original size and content — nothing scrolls
+/// inside it; the compact Overview row sits below it instead.
 class _WelcomeHeroCard extends StatelessWidget {
-  final List<Widget> stats;
-  final double statCardWidth;
-
-  const _WelcomeHeroCard({
-    required this.stats,
-    required this.statCardWidth,
-  });
+  const _WelcomeHeroCard();
 
   @override
   Widget build(BuildContext context) {
@@ -429,77 +440,74 @@ class _WelcomeHeroCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(22),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.calendar_today,
-                            size: 14,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            _heroDateLabel(),
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.calendar_today,
+                              size: 14,
                               color: Colors.white,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            Text(
+                              _heroDateLabel(),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(18),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Welcome Back!',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                        ),
                       ),
-                      padding: const EdgeInsets.all(14),
-                      child: const Icon(
-                        Icons.medication,
-                        color: Colors.white,
-                        size: 34,
+                      const SizedBox(height: 6),
+                      Text(
+                        'Ready for a productive day?',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          fontSize: 15,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                HorizontalCardRow(
-                  cardWidth: statCardWidth,
-                  autoScroll: true,
-                  children: stats,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Welcome Back!',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
+                    ],
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  'Ready for a productive day?',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.92),
-                    fontSize: 15,
+                const SizedBox(width: 12),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  padding: const EdgeInsets.all(14),
+                  child: const Icon(
+                    Icons.medication,
+                    color: Colors.white,
+                    size: 34,
                   ),
                 ),
               ],

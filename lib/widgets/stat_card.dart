@@ -11,6 +11,9 @@ import '../theme/app_theme.dart';
 /// present but never loud — no full solid bright background.
 /// Fades in and rises slightly on first load; cards are staggered
 /// by [index] so they arrive one after another.
+/// With [compact] the card is smaller all over — tighter padding,
+/// smaller icon square and number — for the compact Overview row
+/// that sits just below the Welcome Back hero card.
 class StatCard extends StatelessWidget {
   final String title;
   final String value;
@@ -19,6 +22,7 @@ class StatCard extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onTap;
   final int index;
+  final bool compact;
 
   const StatCard({
     super.key,
@@ -29,6 +33,7 @@ class StatCard extends StatelessWidget {
     this.subtitle,
     this.onTap,
     this.index = 0,
+    this.compact = false,
   });
 
   @override
@@ -38,7 +43,9 @@ class StatCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppTheme.pastel(color),
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        borderRadius: BorderRadius.circular(
+          compact ? 16 : AppTheme.cardRadius,
+        ),
         boxShadow: [AppTheme.softShadow],
       ),
       child: Stack(
@@ -48,11 +55,11 @@ class StatCard extends StatelessWidget {
           // and a small filled one, both partially off the
           // bottom-right edge, too subtle to cover any text.
           Positioned(
-            right: -45,
-            bottom: -55,
+            right: compact ? -35 : -45,
+            bottom: compact ? -45 : -55,
             child: Container(
-              width: 130,
-              height: 130,
+              width: compact ? 90 : 130,
+              height: compact ? 90 : 130,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
@@ -63,11 +70,11 @@ class StatCard extends StatelessWidget {
             ),
           ),
           Positioned(
-            right: 18,
-            bottom: -62,
+            right: compact ? 12 : 18,
+            bottom: compact ? -48 : -62,
             child: Container(
-              width: 74,
-              height: 74,
+              width: compact ? 52 : 74,
+              height: compact ? 52 : 74,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: color.withValues(alpha: 0.06),
@@ -75,7 +82,7 @@ class StatCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(compact ? 10 : 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -84,19 +91,25 @@ class StatCard extends StatelessWidget {
                     Container(
                       decoration: BoxDecoration(
                         color: color,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(
+                          compact ? 10 : 14,
+                        ),
                         boxShadow: [AppTheme.glowShadow(color)],
                       ),
-                      padding: const EdgeInsets.all(10),
-                      child: Icon(icon, color: Colors.white, size: 24),
+                      padding: EdgeInsets.all(compact ? 7 : 10),
+                      child: Icon(
+                        icon,
+                        color: Colors.white,
+                        size: compact ? 18 : 24,
+                      ),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: compact ? 8 : 10),
                     Expanded(
                       child: Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppTheme.ink,
-                          fontSize: 15,
+                          fontSize: compact ? 13 : 15,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.2,
                         ),
@@ -104,15 +117,15 @@ class StatCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: compact ? 8 : 12),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
                     value,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppTheme.ink,
-                      fontSize: 28,
+                      fontSize: compact ? 20 : 28,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.5,
                     ),
@@ -122,9 +135,9 @@ class StatCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppTheme.muted,
-                      fontSize: 12,
+                      fontSize: compact ? 11 : 12,
                     ),
                   ),
                 ],
