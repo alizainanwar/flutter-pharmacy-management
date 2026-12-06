@@ -73,4 +73,30 @@ class ShopController extends GetxController {
       return false;
     }
   }
+
+  /// Update an existing shop's details. Only the name, address
+  /// and phone columns change — nothing else on the row.
+  Future<bool> updateShop(
+    Shop shop, {
+    required String name,
+    String address = '',
+    String phone = '',
+  }) async {
+    final client = _service.client;
+    if (client == null || name.trim().isEmpty) return false;
+    try {
+      await client
+          .from('shops')
+          .update({
+            'name': name.trim(),
+            'location': address.trim(),
+            'phone': phone.trim(),
+          })
+          .eq('id', shop.id);
+      await loadShops();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }

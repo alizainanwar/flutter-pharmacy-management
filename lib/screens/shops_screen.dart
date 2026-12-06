@@ -7,6 +7,7 @@ import '../widgets/app_button.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/search_field.dart';
 import 'add_shop_screen.dart';
+import 'edit_shop_screen.dart';
 
 /// Shops that receive stock from the central store, as
 /// Teacher-style cards: white with a very light pastel tint,
@@ -152,6 +153,16 @@ class ShopsScreen extends StatelessWidget {
                                   ),
                                 ],
                               ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () =>
+                                Get.to(() => EditShopScreen(shop: shop)),
+                            tooltip: 'Edit shop',
+                            icon: const Icon(
+                              Icons.edit_outlined,
+                              color: AppTheme.primary,
+                              size: 22,
                             ),
                           ),
                         ],
