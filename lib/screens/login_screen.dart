@@ -10,9 +10,9 @@ import '../widgets/auth_glass_card.dart';
 import '../widgets/auth_logo_tile.dart';
 import 'signup_screen.dart';
 
-/// The owner's dark auth login: deep teal night background with
-/// drifting mint/cyan glows and floating medical icons, the form
-/// in a frosted dark glass card, mint-green labels and a
+/// The owner's light auth login: very light lavender background
+/// with drifting pastel blobs and floating medical icons, the
+/// form in a frosted white glass card, deep-mint labels and a
 /// mint → cyan gradient button.
 class LoginScreen extends StatefulWidget {
   LoginScreen({super.key});
@@ -37,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = Get.find<AuthController>();
 
     return Scaffold(
-      backgroundColor: AppTheme.authDark,
+      backgroundColor: AppTheme.authLight,
       body: AuthBackground(
         child: Center(
           child: SingleChildScrollView(
@@ -58,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       'PHARMA CARE',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppTheme.authGreen,
+                        color: AppTheme.authGreenDeep,
                         fontSize: 12,
                         letterSpacing: 3,
                         fontWeight: FontWeight.bold,
@@ -69,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       'Welcome Back',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppTheme.ink,
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
                       ),
@@ -79,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       'Sign in to manage your pharmacy',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.55),
+                        color: AppTheme.muted,
                         fontSize: 13,
                       ),
                     ),
@@ -90,7 +90,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       label: 'Enter your email',
                       keyboardType: TextInputType.emailAddress,
                       icon: Icons.email_outlined,
-                      dark: true,
                     ),
                     const SizedBox(height: 20),
                     _label('PASSWORD'),
@@ -99,7 +98,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       label: 'Enter your password',
                       obscureText: true,
                       icon: Icons.lock_outline,
-                      dark: true,
                     ),
                     const SizedBox(height: 15),
                     Obx(() {
@@ -114,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Text(
                           error,
                           style: const TextStyle(
-                            color: Colors.redAccent,
+                            color: AppTheme.danger,
                           ),
                         ),
                       );
@@ -146,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 25),
                     Divider(
-                      color: Colors.white.withValues(alpha: 0.15),
+                      color: AppTheme.border,
                     ),
                     const SizedBox(height: 12),
                     Center(
@@ -157,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Text(
                             "Don't have an account?",
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.65),
+                              color: AppTheme.muted,
                               fontSize: 13,
                             ),
                           ),
@@ -166,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: const Text(
                               'Sign Up',
                               style: TextStyle(
-                                color: AppTheme.authGreen,
+                                color: AppTheme.authGreenDeep,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -179,7 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Text(
                         'SECURE PHARMACY MANAGEMENT',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.35),
+                          color: AppTheme.muted.withValues(alpha: 0.7),
                           fontSize: 9,
                           letterSpacing: 1.5,
                         ),
@@ -201,7 +199,7 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Text(
         text,
         style: const TextStyle(
-          color: AppTheme.authGreen,
+          color: AppTheme.authGreenDeep,
           fontSize: 11,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.5,

@@ -12,9 +12,9 @@ import '../widgets/auth_logo_tile.dart';
 
 const _roles = ['manager', 'staff'];
 
-/// The owner's dark auth signup, matching the login screen: the
-/// same animated teal night background, frosted dark glass card,
-/// mint-green labels and gradient button, plus role cards for
+/// The owner's light auth signup, matching the login screen: the
+/// same animated light background, frosted white glass card,
+/// deep-mint labels and gradient button, plus role cards for
 /// Manager / Staff with a check badge on the selected one.
 class SignUpScreen extends StatefulWidget {
   SignUpScreen({super.key});
@@ -44,7 +44,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final auth = Get.find<AuthController>();
 
     return Scaffold(
-      backgroundColor: AppTheme.authDark,
+      backgroundColor: AppTheme.authLight,
       body: AuthBackground(
         child: Center(
           child: SingleChildScrollView(
@@ -57,17 +57,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     alignment: Alignment.centerLeft,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: Colors.white,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.12),
+                          color: AppTheme.border,
                         ),
                       ),
                       child: IconButton(
                         onPressed: () => Get.back(),
                         icon: const Icon(
                           Icons.arrow_back_rounded,
-                          color: Colors.white,
+                          color: AppTheme.ink,
                         ),
                       ),
                     ),
@@ -89,7 +89,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           'PHARMA CARE',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: AppTheme.authGreen,
+                            color: AppTheme.authGreenDeep,
                             fontSize: 12,
                             letterSpacing: 3,
                             fontWeight: FontWeight.bold,
@@ -100,7 +100,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           'Create Account',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppTheme.ink,
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
                           ),
@@ -110,7 +110,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           'Join your pharmacy management team',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.55),
+                            color: AppTheme.muted,
                             fontSize: 13,
                           ),
                         ),
@@ -120,7 +120,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           controller: _nameController,
                           label: 'Enter your full name',
                           icon: Icons.person_outline,
-                          dark: true,
                         ),
                         const SizedBox(height: 17),
                         _label('EMAIL ADDRESS'),
@@ -129,7 +128,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           label: 'Enter your email',
                           keyboardType: TextInputType.emailAddress,
                           icon: Icons.email_outlined,
-                          dark: true,
                         ),
                         const SizedBox(height: 17),
                         _label('PASSWORD'),
@@ -138,7 +136,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           label: 'Create a password',
                           obscureText: true,
                           icon: Icons.lock_outline,
-                          dark: true,
                         ),
                         const SizedBox(height: 24),
                         _label('SELECT YOUR ROLE'),
@@ -168,18 +165,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                       decoration: BoxDecoration(
                                         color: selected
                                             ? AppTheme.authGreen
-                                                .withValues(alpha: 0.15)
-                                            : Colors.white.withValues(
-                                                alpha: 0.04,
-                                              ),
+                                                .withValues(alpha: 0.12)
+                                            : Colors.white,
                                         borderRadius:
                                             BorderRadius.circular(16),
                                         border: Border.all(
                                           color: selected
                                               ? AppTheme.authGreen
-                                              : Colors.white.withValues(
-                                                  alpha: 0.13,
-                                                ),
+                                              : AppTheme.border,
                                         ),
                                       ),
                                       child: Stack(
@@ -192,8 +185,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                                     ? Icons.manage_accounts
                                                     : Icons.badge_outlined,
                                                 color: selected
-                                                    ? AppTheme.authGreen
-                                                    : Colors.white54,
+                                                    ? AppTheme.authGreenDeep
+                                                    : AppTheme.muted,
                                                 size: 27,
                                               ),
                                               const SizedBox(height: 8),
@@ -201,8 +194,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                                 _roleLabel(role),
                                                 style: TextStyle(
                                                   color: selected
-                                                      ? AppTheme.authGreen
-                                                      : Colors.white70,
+                                                      ? AppTheme.authGreenDeep
+                                                      : AppTheme.muted,
                                                   fontWeight:
                                                       FontWeight.bold,
                                                 ),
@@ -238,7 +231,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             child: Text(
                               error,
                               style: const TextStyle(
-                                color: Colors.redAccent,
+                                color: AppTheme.danger,
                               ),
                             ),
                           );
@@ -294,7 +287,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                         const SizedBox(height: 20),
                         Divider(
-                          color: Colors.white.withValues(alpha: 0.15),
+                          color: AppTheme.border,
                         ),
                         const SizedBox(height: 8),
                         Center(
@@ -303,7 +296,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             child: const Text(
                               'Already have an account? Login',
                               style: TextStyle(
-                                color: AppTheme.authGreen,
+                                color: AppTheme.authGreenDeep,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -316,7 +309,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   Text(
                     'SECURE PHARMACY MANAGEMENT',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: AppTheme.muted.withValues(alpha: 0.7),
                       fontSize: 9,
                       letterSpacing: 1.5,
                     ),
@@ -336,7 +329,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       child: Text(
         text,
         style: const TextStyle(
-          color: AppTheme.authGreen,
+          color: AppTheme.authGreenDeep,
           fontSize: 11,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.5,

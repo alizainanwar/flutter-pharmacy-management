@@ -9,9 +9,9 @@ import '../widgets/auth_glass_card.dart';
 
 /// Shown to a signed-in user whose signup is still waiting for
 /// the admin — or was rejected. They cannot use the app until the
-/// admin approves them. Styled like the owner's dark auth screens
-/// (same night background, glass card and gradient button) so the
-/// whole entry flow feels like one design.
+/// admin approves them. Styled like the owner's light auth screens
+/// (same animated light background, glass card and gradient
+/// button) so the whole entry flow feels like one design.
 class PendingApprovalScreen extends StatelessWidget {
   final bool rejected;
 
@@ -23,7 +23,7 @@ class PendingApprovalScreen extends StatelessWidget {
     final accent = rejected ? AppTheme.danger : AppTheme.cardOrange;
 
     return Scaffold(
-      backgroundColor: AppTheme.authDark,
+      backgroundColor: AppTheme.authLight,
       body: AuthBackground(
         child: Center(
           child: SingleChildScrollView(
@@ -66,7 +66,7 @@ class PendingApprovalScreen extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                        color: AppTheme.ink,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -77,7 +77,7 @@ class PendingApprovalScreen extends StatelessWidget {
                           : 'Your account was created. The admin will approve it soon — please wait, then log in again.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.6),
+                        color: AppTheme.muted,
                         fontSize: 14,
                       ),
                     ),

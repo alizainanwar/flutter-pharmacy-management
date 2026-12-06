@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// The frosted dark glass card the owner's auth screens sit in:
-/// dark teal at 0.72 opacity over a blur, large radius, a thin
-/// white border and a soft mint glow. Fades + rises gently when
+/// The frosted white glass card the auth screens sit in:
+/// white at 0.78 opacity over a blur, large radius, a thin
+/// white border and soft shadows. Fades + rises gently when
 /// the screen opens.
 class AuthGlassCard extends StatelessWidget {
   final Widget child;
@@ -40,14 +40,19 @@ class AuthGlassCard extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.all(padding),
             decoration: BoxDecoration(
-              color: AppTheme.authCard.withValues(alpha: 0.72),
+              color: AppTheme.authCard.withValues(alpha: 0.78),
               borderRadius: BorderRadius.circular(30),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.17),
+                color: Colors.white.withValues(alpha: 0.7),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppTheme.authGreen.withValues(alpha: 0.12),
+                  color: AppTheme.ink.withValues(alpha: 0.08),
+                  blurRadius: 30,
+                  offset: const Offset(0, 12),
+                ),
+                BoxShadow(
+                  color: AppTheme.primary.withValues(alpha: 0.08),
                   blurRadius: 40,
                   spreadRadius: 2,
                 ),

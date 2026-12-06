@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// The owner's dark auth backdrop: deep teal night background with
-/// two slowly drifting glow circles (mint green + cyan) and faint
-/// floating medical icons. Owns its own animation, so login,
-/// signup and the pending screen all share the exact same living
-/// background without duplicating the animation plumbing.
+/// The light auth backdrop: a very light lavender base with three
+/// soft pastel blobs (mint, cyan, soft purple) drifting slowly
+/// and faint floating medical icons. Owns its own animation, so
+/// login, signup and the pending screen all share the exact same
+/// living background without duplicating the animation plumbing.
 class AuthBackground extends StatefulWidget {
   final Widget child;
 
@@ -44,28 +44,21 @@ class _AuthBackgroundState extends State<AuthBackground>
 
         return Stack(
           children: [
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppTheme.authDark,
-                    AppTheme.authDarkMid,
-                    Color(0xFF07151D),
-                  ],
-                ),
-              ),
-            ),
+            Container(color: AppTheme.authLight),
             Positioned(
               top: -100 + v * 65,
               right: -80,
-              child: _glow(270, AppTheme.authGreen),
+              child: _blob(270, AppTheme.authBlobMint),
             ),
             Positioned(
               bottom: -100 + v * 60,
               left: -100,
-              child: _glow(300, AppTheme.authCyan),
+              child: _blob(300, AppTheme.authBlobCyan),
+            ),
+            Positioned(
+              top: 340 + v * 40,
+              right: -70,
+              child: _blob(220, AppTheme.authBlobPurple),
             ),
             Positioned(
               top: 100 + v * 35,
@@ -99,7 +92,9 @@ class _AuthBackgroundState extends State<AuthBackground>
     );
   }
 
-  Widget _glow(double size, Color color) {
+  /// A soft pastel blob: a circle of solid pastel colour, blurred
+  /// out with a big soft shadow so it melts into the light base.
+  Widget _blob(double size, Color color) {
     return Container(
       width: size,
       height: size,
@@ -107,9 +102,9 @@ class _AuthBackgroundState extends State<AuthBackground>
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: 0.18),
-            blurRadius: 100,
-            spreadRadius: 25,
+            color: color.withValues(alpha: 0.55),
+            blurRadius: 90,
+            spreadRadius: 20,
           ),
         ],
       ),
@@ -120,7 +115,7 @@ class _AuthBackgroundState extends State<AuthBackground>
     return Icon(
       icon,
       size: size,
-      color: Colors.white.withValues(alpha: 0.08),
+      color: AppTheme.ink.withValues(alpha: 0.07),
     );
   }
 }

@@ -7,12 +7,13 @@ import 'package:flutter_pharmacy_management/screens/login_screen.dart';
 import 'package:flutter_pharmacy_management/screens/pending_approval_screen.dart';
 import 'package:flutter_pharmacy_management/screens/signup_screen.dart';
 import 'package:flutter_pharmacy_management/services/supabase_service.dart';
+import 'package:flutter_pharmacy_management/theme/app_theme.dart';
 import 'package:flutter_pharmacy_management/widgets/app_button.dart';
 import 'package:flutter_pharmacy_management/widgets/app_text_field.dart';
 
-/// Auth polish checks: the owner's dark login/signup/pending
+/// Auth polish checks: the owner's light login/signup/pending
 /// screens render on the shared animated backdrop + glass card,
-/// the gradient button and dark fields work, and the signup role
+/// the gradient button and light fields work, and the signup role
 /// cards select with a check badge.
 void main() {
   late AuthController auth;
@@ -48,13 +49,18 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
-  testWidgets('Login renders the dark auth design with no overflow',
+  testWidgets('Login renders the light auth design with no overflow',
       (tester) async {
     await pumpAt(tester, LoginScreen());
     expect(find.text('PHARMA CARE'), findsOneWidget);
     expect(find.text('Welcome Back'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
     expect(find.text('SECURE PHARMACY MANAGEMENT'), findsOneWidget);
+    // Light theme: light scaffold background, dark ink title.
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    expect(scaffold.backgroundColor, AppTheme.authLight);
+    final title = tester.widget<Text>(find.text('Welcome Back'));
+    expect(title.style?.color, AppTheme.ink);
   });
 
   testWidgets('Signup renders role cards and selects one with a check',
@@ -73,11 +79,13 @@ void main() {
     expect(find.byIcon(Icons.check), findsOneWidget);
   });
 
-  testWidgets('Pending screen matches the dark auth design',
+  testWidgets('Pending screen matches the light auth design',
       (tester) async {
     await pumpAt(tester, const PendingApprovalScreen());
     expect(find.text('Waiting for admin approval'), findsOneWidget);
     expect(find.text('Log out'), findsOneWidget);
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    expect(scaffold.backgroundColor, AppTheme.authLight);
   });
 
   testWidgets('Pending screen shows the rejected state', (tester) async {
@@ -102,7 +110,7 @@ void main() {
     expect(find.text('Login'), findsOneWidget);
   });
 
-  testWidgets('Dark AppTextField accepts input', (tester) async {
+  testWidgets('Light AppTextField accepts input', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
     await pumpAt(
@@ -112,7 +120,6 @@ void main() {
           child: AppTextField(
             controller: controller,
             label: 'Enter your email',
-            dark: true,
           ),
         ),
       ),
