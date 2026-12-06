@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'shop_controller.dart';
+
 /// Which main section the sidebar shows: Dashboard, Products,
 /// Stock, Sales, Purchases, Shops, Reports, Transfers, Invoices
 /// or Approvals (admin only).
@@ -46,6 +48,16 @@ class NavController extends GetxController {
   String get title => labels[selectedIndex.value];
 
   void select(int index) {
-    if (index >= 0 && index < labels.length) selectedIndex.value = index;
+    if (index >= 0 && index < labels.length) {
+      selectedIndex.value = index;
+      // Shops and Transfers read the shop list — re-fetch it on
+      // every visit so a shop added after app start shows up
+      // instead of the stale list loaded once in onInit.
+      if (index == 5 || index == 7) {
+        if (Get.isRegistered<ShopController>()) {
+          Get.find<ShopController>().loadShops();
+        }
+      }
+    }
   }
 }

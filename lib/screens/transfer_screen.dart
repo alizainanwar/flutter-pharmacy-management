@@ -146,6 +146,15 @@ class TransferScreen extends StatelessWidget {
       final total = transfer.formTotal;
       final error = transfer.errorMessage.value;
       final busy = transfer.isLoading.value;
+      final shopsLoading = shops.isLoading.value;
+      if (shopsLoading && shopList.isEmpty) {
+        // Still fetching — don't flash the "No shops yet"
+        // empty state for a list that simply hasn't arrived.
+        return const Padding(
+          padding: EdgeInsets.all(48),
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
       if (shopList.isEmpty) {
         return Padding(
           padding: const EdgeInsets.all(16),

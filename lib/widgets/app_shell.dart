@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../controllers/admin_controller.dart';
 import '../controllers/inventory_controller.dart';
 import '../controllers/nav_controller.dart';
+import '../controllers/shop_controller.dart';
+import '../controllers/transfer_controller.dart';
 import '../theme/app_theme.dart';
 import 'app_sidebar.dart';
 
@@ -100,9 +103,9 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
       decoration: BoxDecoration(
+        color: Colors.white,
         border: const Border(
           bottom: BorderSide(color: AppTheme.border),
         ),
@@ -268,7 +271,16 @@ class _RefreshButton extends StatelessWidget {
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Get.find<InventoryController>().refreshAll(),
+        onTap: () {
+          // One refresh reloads everything the dashboard shows:
+          // products + movements, shops, invoices and (for the
+          // admin) pending signups. Each load is a no-op
+          // without a Supabase client.
+          Get.find<InventoryController>().refreshAll();
+          Get.find<ShopController>().loadShops();
+          Get.find<TransferController>().loadInvoices();
+          Get.find<AdminController>().loadPending();
+        },
         customBorder: const CircleBorder(),
         child: Tooltip(
           message: 'Refresh',
