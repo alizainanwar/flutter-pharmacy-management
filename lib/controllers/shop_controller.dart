@@ -11,6 +11,23 @@ class ShopController extends GetxController {
   final shops = <Shop>[].obs;
   final isLoading = false.obs;
 
+  /// Live search text from the Shops screen.
+  final searchQuery = ''.obs;
+
+  /// Shops matching the search (name or address,
+  /// case-insensitive); everything when the query is empty.
+  List<Shop> get filteredShops {
+    final q = searchQuery.value.trim().toLowerCase();
+    if (q.isEmpty) return shops.toList();
+    return shops
+        .where(
+          (s) =>
+              s.name.toLowerCase().contains(q) ||
+              s.address.toLowerCase().contains(q),
+        )
+        .toList();
+  }
+
   @override
   void onInit() {
     super.onInit();

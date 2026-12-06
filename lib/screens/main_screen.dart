@@ -57,17 +57,29 @@ class MainScreen extends StatelessWidget {
     return Obx(() {
       final index = nav.selectedIndex.value;
       final isAdmin = auth.isAdmin;
+      final canGoBack = nav.canGoBack;
       final showAdd = index == 0 || index == 1;
-      return AppShell(
-        title: nav.title,
-        actions: showAdd
-            ? [
-                AddNewButton(
-                  onPressed: () => Get.to(() => AddProductScreen()),
-                ),
-              ]
-            : null,
-        child: _content(index, isAdmin),
+      // Android back: go to the previous section while there is
+      // one; only on Dashboard (history empty) may the app close
+      // as normal. Pushed sub-screens (Product Detail, Add
+      // Product, ...) are separate routes above this one, so
+      // their own back button / system back still pops them.
+      return PopScope(
+        canPop: !canGoBack,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) nav.goBack();
+        },
+        child: AppShell(
+          title: nav.title,
+          actions: showAdd
+              ? [
+                  AddNewButton(
+                    onPressed: () => Get.to(() => AddProductScreen()),
+                  ),
+                ]
+              : null,
+          child: _content(index, isAdmin),
+        ),
       );
     });
   }

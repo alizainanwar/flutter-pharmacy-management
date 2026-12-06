@@ -64,6 +64,12 @@ class TransferController extends GetxController {
 
   void bump() => _bump.value++;
 
+  /// Bumped on every form reset, so the shop picker (keyed by
+  /// this version) rebuilds with a fresh, empty field.
+  final _formVersion = 0.obs;
+
+  int get formVersion => _formVersion.value;
+
   /// Total of the form lines at their current prices.
   double get formTotal {
     _bump.value;
@@ -106,6 +112,7 @@ class TransferController extends GetxController {
     }
     lines.clear();
     selectedShopId.value = null;
+    _formVersion.value++;
     addLine();
     bump();
   }

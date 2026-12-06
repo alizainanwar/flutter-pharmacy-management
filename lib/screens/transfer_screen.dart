@@ -12,6 +12,7 @@ import '../widgets/app_dropdown.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/form_card.dart';
 import '../widgets/price_field.dart';
+import '../widgets/shop_picker_field.dart';
 import '../widgets/summary_card.dart';
 import 'add_shop_screen.dart';
 import 'invoice_detail_screen.dart';
@@ -143,6 +144,7 @@ class TransferScreen extends StatelessWidget {
       final pickedProducts =
           lineList.map((l) => l.productId.value).toList();
       final selectedShopId = transfer.selectedShopId.value;
+      final formVersion = transfer.formVersion;
       final total = transfer.formTotal;
       final error = transfer.errorMessage.value;
       final busy = transfer.isLoading.value;
@@ -194,19 +196,14 @@ class TransferScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppDropdown<String>(
-                value: selectedShopId,
-                label: 'Shop',
-                hint: 'Pick the shop receiving stock',
-                items: shopList
-                    .map(
-                      (s) => DropdownMenuItem<String>(
-                        value: s.id,
-                        child: Text(s.name, overflow: TextOverflow.ellipsis),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (id) => transfer.selectedShopId.value = id,
+              // Searchable shop picker: type to filter by name,
+              // tap a shop to pick it. Sets selectedShopId
+              // exactly as the old dropdown did.
+              ShopPickerField(
+                shops: shopList,
+                selectedShopId: selectedShopId,
+                onSelected: (id) => transfer.selectedShopId.value = id,
+                formVersion: formVersion,
               ),
               const SizedBox(height: 16),
               const Text(
