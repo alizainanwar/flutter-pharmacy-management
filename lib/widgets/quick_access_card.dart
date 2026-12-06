@@ -73,6 +73,8 @@ class QuickAccessCard extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(
                   title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppTheme.ink,
                     fontSize: 17,
@@ -83,6 +85,10 @@ class QuickAccessCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
+                  // Two lines max: a long subtitle wraps instead
+                  // of overflowing the card bottom on a phone.
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppTheme.muted,
                     fontSize: 13,

@@ -59,6 +59,8 @@ class InvoiceTile extends StatelessWidget {
                   children: [
                     Text(
                       invoice.invoiceNumber,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppTheme.ink,
                         fontWeight: FontWeight.w700,
@@ -69,6 +71,8 @@ class InvoiceTile extends StatelessWidget {
                     Text(
                       '$shopName • ${_dateLabel(invoice.createdAt)}'
                       '${invoice.soldBy.isNotEmpty ? ' • ${invoice.soldBy}' : ''}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppTheme.muted,
                         fontSize: 13,
@@ -78,12 +82,19 @@ class InvoiceTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                'Rs ${invoice.total.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  color: AppTheme.ink,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'Rs ${invoice.total.toStringAsFixed(0)}',
+                    maxLines: 1,
+                    style: const TextStyle(
+                      color: AppTheme.ink,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                    ),
+                  ),
                 ),
               ),
             ],

@@ -64,6 +64,8 @@ class ProductTile extends StatelessWidget {
                           children: [
                             Text(
                               product.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: AppTheme.ink,
                                 fontSize: 16,
@@ -76,6 +78,8 @@ class ProductTile extends StatelessWidget {
                               '${product.category} • ${product.unit}\n'
                               'Cost Rs ${product.costPrice.toStringAsFixed(0)} • '
                               'Sell Rs ${product.sellPrice.toStringAsFixed(0)}',
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: AppTheme.muted,
                                 fontSize: 13,

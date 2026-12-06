@@ -73,6 +73,8 @@ class AdminApprovalsScreen extends StatelessWidget {
                         children: [
                           Text(
                             user.name.isEmpty ? user.email : user.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: AppTheme.ink,
                               fontSize: 16,
@@ -83,6 +85,8 @@ class AdminApprovalsScreen extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             '${user.email} • asked for ${user.role}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: AppTheme.muted,
                               fontSize: 13,
@@ -94,66 +98,72 @@ class AdminApprovalsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppButton(
+                // Three buttons side by side only fit on wider
+                // screens — on a phone they stack vertically so
+                // no label is ever squeezed or clipped.
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final approve = (String role) async {
+                      final ok = await admin.approve(user, role);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ok
+                                ? '${user.email} approved as ${role == 'manager' ? 'Manager' : 'Staff'}.'
+                                : 'Could not approve. Try again.',
+                          ),
+                        ),
+                      );
+                    };
+                    final reject = () async {
+                      final ok = await admin.reject(user);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ok
+                                ? '${user.email} rejected.'
+                                : 'Could not reject. Try again.',
+                          ),
+                        ),
+                      );
+                    };
+                    final buttons = <Widget>[
+                      AppButton(
                         label: 'Manager',
-                        onPressed: () async {
-                          final ok = await admin.approve(user, 'manager');
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                ok
-                                    ? '${user.email} approved as Manager.'
-                                    : 'Could not approve. Try again.',
-                              ),
-                            ),
-                          );
-                        },
+                        onPressed: () => approve('manager'),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: AppButton(
+                      AppButton(
                         label: 'Staff',
-                        onPressed: () async {
-                          final ok = await admin.approve(user, 'staff');
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                ok
-                                    ? '${user.email} approved as Staff.'
-                                    : 'Could not approve. Try again.',
-                              ),
-                            ),
-                          );
-                        },
+                        onPressed: () => approve('staff'),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: AppButton(
+                      AppButton(
                         label: 'Reject',
                         secondary: true,
-                        onPressed: () async {
-                          final ok = await admin.reject(user);
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                ok
-                                    ? '${user.email} rejected.'
-                                    : 'Could not reject. Try again.',
-                              ),
-                            ),
-                          );
-                        },
+                        onPressed: reject,
                       ),
-                    ),
-                  ],
+                    ];
+                    if (constraints.maxWidth < 480) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < buttons.length; i++) ...[
+                            if (i > 0) const SizedBox(height: 8),
+                            buttons[i],
+                          ],
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        for (var i = 0; i < buttons.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 8),
+                          Expanded(child: buttons[i]),
+                        ],
+                      ],
+                    );
+                  },
                 ),
               ],
             ),

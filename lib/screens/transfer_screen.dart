@@ -89,25 +89,39 @@ class TransferScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: AppTextField(
-                  controller: line.quantityController,
-                  label: 'Quantity',
-                  keyboardType: TextInputType.number,
-                  onChanged: (_) => transfer.bump(),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: PriceField(
-                  controller: line.priceController,
-                  label: 'Price (each)',
-                  onChanged: (_) => transfer.bump(),
-                ),
-              ),
-            ],
+          // Quantity + price side by side only when there is room;
+          // on a narrow phone they stack so the fields are never
+          // squeezed into unreadable slivers.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final quantityField = AppTextField(
+                controller: line.quantityController,
+                label: 'Quantity',
+                keyboardType: TextInputType.number,
+                onChanged: (_) => transfer.bump(),
+              );
+              final priceField = PriceField(
+                controller: line.priceController,
+                label: 'Price (each)',
+                onChanged: (_) => transfer.bump(),
+              );
+              if (constraints.maxWidth < 380) {
+                return Column(
+                  children: [
+                    quantityField,
+                    const SizedBox(height: 12),
+                    priceField,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: quantityField),
+                  const SizedBox(width: 12),
+                  Expanded(child: priceField),
+                ],
+              );
+            },
           ),
         ],
       ),

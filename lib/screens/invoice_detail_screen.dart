@@ -43,7 +43,12 @@ class InvoiceDetailScreen extends StatelessWidget {
             if (shop.first.phone.isNotEmpty) shop.first.phone,
           ].join(' • ');
     return Scaffold(
-      appBar: AppBar(title: Text(invoice.invoiceNumber)),
+      appBar: AppBar(
+        title: Text(
+          invoice.invoiceNumber,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: FormCard(
@@ -147,6 +152,8 @@ class InvoiceDetailScreen extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   names[item.productId] ?? 'Medicine',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     color: AppTheme.ink,
                                     fontWeight: FontWeight.w700,
@@ -154,21 +161,28 @@ class InvoiceDetailScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               Text(
                                 '${item.quantity} x Rs ${item.price.toStringAsFixed(0)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: AppTheme.muted,
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              SizedBox(
-                                width: 84,
-                                child: Text(
-                                  'Rs ${(item.price * item.quantity).toStringAsFixed(0)}',
-                                  textAlign: TextAlign.right,
-                                  style: const TextStyle(
-                                    color: AppTheme.ink,
-                                    fontWeight: FontWeight.w700,
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    'Rs ${(item.price * item.quantity).toStringAsFixed(0)}',
+                                    maxLines: 1,
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(
+                                      color: AppTheme.ink,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ),

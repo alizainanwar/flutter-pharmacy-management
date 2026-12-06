@@ -37,7 +37,12 @@ class AddStockScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final inventory = Get.find<InventoryController>();
     return Scaffold(
-      appBar: AppBar(title: Text('Add Stock • ${product.name}')),
+      appBar: AppBar(
+        title: Text(
+          'Add Stock • ${product.name}',
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: FormCard(

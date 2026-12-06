@@ -31,7 +31,12 @@ class SellScreen extends StatelessWidget {
     final inventory = Get.find<InventoryController>();
     final auth = Get.find<AuthController>();
     return Scaffold(
-      appBar: AppBar(title: Text('Sell • ${product.name}')),
+      appBar: AppBar(
+        title: Text(
+          'Sell • ${product.name}',
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: FormCard(

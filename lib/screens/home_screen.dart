@@ -229,24 +229,13 @@ class HomeScreen extends StatelessWidget {
                 title: 'Quick Access',
                 color: Colors.white,
                 children: [
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        SliverGridDelegateWithFixedCrossAxisCount(
-                          // 3 cards per row on desktop, 2 on phones
-                          // so the cards never get too small.
-                          crossAxisCount: width >= 900 ? 3 : 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          // Tall enough for the icon row + title +
-                          // subtitle, even when the subtitle wraps
-                          // to two lines on a narrow phone.
-                          mainAxisExtent: 148,
-                        ),
-                    itemCount: quickAccess.length,
-                    itemBuilder: (context, index) => quickAccess[index],
-                  ),
+                  // Content-sized rows instead of a GridView with
+                  // a fixed mainAxisExtent: each row is as tall as
+                  // its tallest card (IntrinsicHeight), so a
+                  // subtitle wrapping to two lines on a narrow
+                  // phone can never overflow the card bottom.
+                  // 3 cards per row on desktop, 2 on phones.
+                  _QuickAccessGrid(cards: quickAccess, columns: width >= 900 ? 3 : 2),
                 ],
               ),
               const SizedBox(height: 24),
@@ -426,13 +415,13 @@ class _GreetingHeader extends StatelessWidget {
 
 /// Solid purple welcome hero card, like the reference:
 /// a translucent date pill, big "Welcome Back!", a subtitle,
-/// and a medication icon in a translucent white rounded square.
+/// and the compact Overview row scrolling in the empty purple
+/// space, with a small quiet "Overview" label above the cards.
 /// Large translucent circles decorate the flat purple background.
-/// One row inside the purple card: the Welcome Back text on
-/// the left, the compact Overview row scrolling on the right
-/// in the empty purple space, with a small quiet "Overview"
-/// label above the cards. The medication icon is dropped
-/// — the Overview occupies that space now.
+/// On wide screens the Welcome Back text and the Overview row
+/// sit side by side in one row; on narrow phones (<600px) the
+/// card STACKS vertically — Welcome Back on top, Overview below
+/// — so the date pill and the heading are never cut off.
 class _WelcomeHeroCard extends StatelessWidget {
   final List<Widget> compactStats;
   final double compactStatCardWidth;
@@ -441,6 +430,91 @@ class _WelcomeHeroCard extends StatelessWidget {
     required this.compactStats,
     required this.compactStatCardWidth,
   });
+
+  /// The Welcome Back text block: date pill, heading, subtitle.
+  /// [narrow] shrinks the heading so it fits one line on phones.
+  Widget _welcomeBlock(bool narrow) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 7,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.22),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.calendar_today,
+                size: 14,
+                color: Colors.white,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                _heroDateLabel(),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Welcome Back!',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: narrow ? 24 : 28,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Ready for a productive day?',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.92),
+            fontSize: 15,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The compact Overview row: quiet label above the scrolling
+  /// stat cards. The row scrolls horizontally, so it never
+  /// overflows no matter how narrow the card gets.
+  Widget _overviewBlock() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'Overview',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.75),
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+          ),
+        ),
+        const SizedBox(height: 8),
+        HorizontalCardRow(
+          cardWidth: compactStatCardWidth,
+          autoScroll: true,
+          children: compactStats,
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -479,91 +553,33 @@ class _WelcomeHeroCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(22),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: Column(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final narrow = constraints.maxWidth < 600;
+                if (narrow) {
+                  // Phones: stack — Welcome Back on top, the
+                  // Overview row below, same purple container.
+                  return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.calendar_today,
-                              size: 14,
-                              color: Colors.white,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              _heroDateLabel(),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'Welcome Back!',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Ready for a productive day?',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          fontSize: 15,
-                        ),
-                      ),
+                      _welcomeBlock(true),
+                      const SizedBox(height: 18),
+                      _overviewBlock(),
                     ],
-                  ),
-                ),
-                const SizedBox(width: 18),
-                Expanded(
-                  flex: 2,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Overview',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.75),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      HorizontalCardRow(
-                        cardWidth: compactStatCardWidth,
-                        autoScroll: true,
-                        children: compactStats,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                  );
+                }
+                // Wide: one row — Welcome Back left, Overview
+                // scrolling on the right.
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(flex: 1, child: _welcomeBlock(false)),
+                    const SizedBox(width: 18),
+                    Expanded(flex: 2, child: _overviewBlock()),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -590,4 +606,46 @@ String _heroDateLabel() {
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   final now = DateTime.now();
   return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
+}
+
+/// Quick Access cards in content-sized rows: each row is as
+/// tall as its tallest card, so no card ever clips its content
+/// the way a fixed-height grid cell did ("BOTTOM OVERFLOWED BY
+/// 6.0 PIXELS" on a narrow phone when a subtitle wrapped).
+class _QuickAccessGrid extends StatelessWidget {
+  final List<Widget> cards;
+  final int columns;
+
+  const _QuickAccessGrid({required this.cards, required this.columns});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < cards.length; i += columns) {
+      final rowCards = cards.sublist(
+        i,
+        (i + columns).clamp(0, cards.length),
+      );
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var j = 0; j < rowCards.length; j++) ...[
+                if (j > 0) const SizedBox(width: 12),
+                Expanded(child: rowCards[j]),
+              ],
+            ],
+          ),
+        ),
+      );
+      if (i + columns < cards.length) {
+        rows.add(const SizedBox(height: 12));
+      }
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
+    );
+  }
 }

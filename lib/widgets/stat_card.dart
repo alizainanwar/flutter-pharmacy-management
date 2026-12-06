@@ -107,6 +107,8 @@ class StatCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: AppTheme.ink,
                           fontSize: compact ? 13 : 15,
@@ -135,6 +137,8 @@ class StatCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppTheme.muted,
                       fontSize: compact ? 11 : 12,

@@ -96,6 +96,8 @@ class ShopsScreen extends StatelessWidget {
                     children: [
                       Text(
                         shop.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppTheme.ink,
                           fontSize: 16,
@@ -107,6 +109,8 @@ class ShopsScreen extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           details,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppTheme.muted,
                             fontSize: 13,
