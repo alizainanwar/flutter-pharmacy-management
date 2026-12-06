@@ -396,7 +396,8 @@ class _GreetingHeader extends StatelessWidget {
 /// Large translucent circles decorate the flat purple background.
 /// One row inside the purple card: the Welcome Back text on
 /// the left, the compact Overview row scrolling on the right
-/// in the empty purple space. The medication icon is dropped
+/// in the empty purple space, with a small quiet "Overview"
+/// label above the cards. The medication icon is dropped
 /// — the Overview occupies that space now.
 class _WelcomeHeroCard extends StatelessWidget {
   final List<Widget> compactStats;
@@ -506,10 +507,26 @@ class _WelcomeHeroCard extends StatelessWidget {
                 const SizedBox(width: 18),
                 Expanded(
                   flex: 2,
-                  child: HorizontalCardRow(
-                    cardWidth: compactStatCardWidth,
-                    autoScroll: true,
-                    children: compactStats,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Overview',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.75),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      HorizontalCardRow(
+                        cardWidth: compactStatCardWidth,
+                        autoScroll: true,
+                        children: compactStats,
+                      ),
+                    ],
                   ),
                 ),
               ],
