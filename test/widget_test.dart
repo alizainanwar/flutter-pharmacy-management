@@ -215,6 +215,12 @@ void main() {
         tester.widget<SingleChildScrollView>(find.byType(SingleChildScrollView));
     final controller = scrollView.controller!;
     expect(controller.offset, 0);
+    // The drift waits 3 s after opening so the first card is
+    // fully visible first; nothing moves during that delay.
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(controller.offset, 0);
     // Pump in small steps: one long pump only fires the drift
     // timer once in the test's fake clock.
     for (var i = 0; i < 10; i++) {

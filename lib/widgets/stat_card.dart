@@ -14,7 +14,15 @@ import '../theme/app_theme.dart';
 /// With [compact] the card is smaller all over — tighter padding,
 /// smaller icon square and number — for the compact Overview row
 /// that sits just below the Welcome Back hero card.
+/// A compact card is ALWAYS exactly [compactHeight] tall and its
+/// title, value and subtitle each sit in a fixed-height slot, so
+/// every card in the row is the same size no matter how its text
+/// wraps: long titles ellipsize inside the title slot instead of
+/// making the card taller.
 class StatCard extends StatelessWidget {
+  /// Fixed height of every compact card.
+  static const double compactHeight = 100;
+
   final String title;
   final String value;
   final IconData icon;
@@ -86,62 +94,80 @@ class StatCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(
-                          compact ? 10 : 14,
+                // Fixed 32 px slot: the icon square is 32 tall and
+                // the title gets at most 2 lines (~31 px), so a
+                // one-line title and a two-line title take the
+                // same space in every card.
+                SizedBox(
+                  height: compact ? 32 : null,
+                  child: Row(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: BorderRadius.circular(
+                            compact ? 10 : 14,
+                          ),
+                          boxShadow: [AppTheme.glowShadow(color)],
                         ),
-                        boxShadow: [AppTheme.glowShadow(color)],
-                      ),
-                      padding: EdgeInsets.all(compact ? 7 : 10),
-                      child: Icon(
-                        icon,
-                        color: Colors.white,
-                        size: compact ? 18 : 24,
-                      ),
-                    ),
-                    SizedBox(width: compact ? 8 : 10),
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppTheme.ink,
-                          fontSize: compact ? 13 : 15,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
+                        padding: EdgeInsets.all(compact ? 7 : 10),
+                        child: Icon(
+                          icon,
+                          color: Colors.white,
+                          size: compact ? 18 : 24,
                         ),
                       ),
-                    ),
-                  ],
+                      SizedBox(width: compact ? 8 : 10),
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppTheme.ink,
+                            fontSize: compact ? 13 : 15,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 SizedBox(height: compact ? 8 : 12),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    style: TextStyle(
-                      color: AppTheme.ink,
-                      fontSize: compact ? 20 : 28,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
+                // Fixed 24 px slot for the value line, so the
+                // value sits at the same height in every card.
+                SizedBox(
+                  height: compact ? 24 : null,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      value,
+                      style: TextStyle(
+                        color: AppTheme.ink,
+                        fontSize: compact ? 20 : 28,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                      ),
                     ),
                   ),
                 ),
-                if (subtitle != null) ...[
+                // The subtitle slot is always rendered in compact
+                // mode (empty when there is no subtitle) so the
+                // card height never depends on the subtitle.
+                if (subtitle != null || compact) ...[
                   const SizedBox(height: 2),
-                  Text(
-                    subtitle!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppTheme.muted,
-                      fontSize: compact ? 11 : 12,
+                  SizedBox(
+                    height: compact ? 14 : null,
+                    child: Text(
+                      subtitle ?? '',
+                      maxLines: compact ? 1 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppTheme.muted,
+                        fontSize: compact ? 11 : 12,
+                      ),
                     ),
                   ),
                 ],
@@ -151,14 +177,21 @@ class StatCard extends StatelessWidget {
         ],
       ),
     );
+    // Compact cards are a fixed height, so every card in the
+    // Overview row is exactly the same size: 10 + 32 + 8 + 24
+    // + 2 + 14 + 10 = 100 px of padding + title + value +
+    // subtitle, never more, never less.
+    final sizedCard = compact
+        ? SizedBox(height: compactHeight, child: card)
+        : card;
     final tappable = onTap == null
-        ? card
+        ? sizedCard
         : Material(
             color: Colors.transparent,
             child: InkWell(
               borderRadius: BorderRadius.circular(AppTheme.cardRadius),
               onTap: onTap,
-              child: card,
+              child: sizedCard,
             ),
           );
     // Gentle staggered entrance: fade in + rise 14px.

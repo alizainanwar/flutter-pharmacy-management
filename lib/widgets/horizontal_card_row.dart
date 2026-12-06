@@ -44,7 +44,13 @@ class _HorizontalCardRowState extends State<HorizontalCardRow> {
   final _controller = ScrollController();
   Timer? _scrollTimer;
   Timer? _resumeTimer;
+  Timer? _startTimer;
   bool _userDragging = false;
+
+  /// The drift only starts a few seconds after the row appears,
+  /// so the first card is fully visible when the dashboard opens
+  /// instead of already sliding away.
+  bool _driftReady = false;
 
   /// Width of one full set of cards (one card + one gap each).
   /// The row is laid out twice, so the content repeats with
@@ -56,6 +62,9 @@ class _HorizontalCardRowState extends State<HorizontalCardRow> {
   void initState() {
     super.initState();
     if (widget.autoScroll) {
+      _startTimer = Timer(const Duration(seconds: 3), () {
+        _driftReady = true;
+      });
       // ~0.6 px every 16 ms is about 35 px/s: slow and smooth.
       _scrollTimer = Timer.periodic(
         const Duration(milliseconds: 16),
@@ -65,7 +74,7 @@ class _HorizontalCardRowState extends State<HorizontalCardRow> {
   }
 
   void _tick() {
-    if (_userDragging || !_controller.hasClients) return;
+    if (!_driftReady || _userDragging || !_controller.hasClients) return;
     final pos = _controller.position;
     if (!pos.hasContentDimensions) return;
     // Only drift when the row can scroll past one full set;
@@ -93,6 +102,7 @@ class _HorizontalCardRowState extends State<HorizontalCardRow> {
   void dispose() {
     _scrollTimer?.cancel();
     _resumeTimer?.cancel();
+    _startTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
