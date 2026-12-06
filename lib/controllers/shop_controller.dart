@@ -34,4 +34,26 @@ class ShopController extends GetxController {
       isLoading.value = false;
     }
   }
+
+  /// Add a shop that can receive stock transfers. The real column
+  /// for the address is `location` (there is no `address` column).
+  Future<bool> addShop({
+    required String name,
+    String address = '',
+    String phone = '',
+  }) async {
+    final client = _service.client;
+    if (client == null || name.trim().isEmpty) return false;
+    try {
+      await client.from('shops').insert({
+        'name': name.trim(),
+        'location': address.trim(),
+        'phone': phone.trim(),
+      });
+      await loadShops();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }

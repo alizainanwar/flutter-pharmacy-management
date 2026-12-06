@@ -3,15 +3,33 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/supabase_service.dart';
 
-/// Email/password auth with a role (admin / manager / staff).
-/// The role is picked at signup and saved in the profiles table.
+/// Email/password auth with a role (admin / manager / staff) and an
+/// admin-approval status (pending / approved / rejected).
+///
+/// Only ONE admin exists: zain715741@gmail.com. A new signup can
+/// only ask for manager or staff, and stays PENDING until the admin
+/// approves it — a pending user cannot use the app.
+///
+/// The profiles row is created at first login if signup could not
+/// create it (the confirmation email leaves no session at signup
+/// time, so the signup insert usually cannot run). The role is only
+/// shown once it has actually loaded — before that the app shows a
+/// loader instead of flashing the wrong 'staff' fallback.
 class AuthController extends GetxController {
+  static const adminEmail = 'zain715741@gmail.com';
+
   final _service = Get.find<SupabaseService>();
 
   final isLoading = false.obs;
   final errorMessage = RxnString();
   final user = Rxn<User>();
   final role = RxnString();
+
+  /// Approval status from profiles: pending / approved / rejected.
+  final status = RxnString();
+
+  /// True once the role + status have been read (or the read failed).
+  final roleLoaded = false.obs;
 
   /// Display name from the profiles table.
   final displayName = RxnString();
@@ -22,6 +40,13 @@ class AuthController extends GetxController {
   SupabaseClient? get _client => _service.client;
 
   bool get isLoggedIn => user.value != null;
+
+  bool get isAdmin => role.value == 'admin';
+
+  bool get isPending =>
+      status.value == 'pending' || role.value == 'pending';
+
+  bool get isRejected => status.value == 'rejected';
 
   String get displayRole => role.value ?? 'staff';
 
@@ -48,27 +73,102 @@ class AuthController extends GetxController {
         _loadRole();
       } else {
         role.value = null;
+        status.value = null;
+        displayName.value = null;
+        roleLoaded.value = false;
       }
     });
+  }
+
+  /// Read the profile row (role, name, status). The status column
+  /// may not exist yet on an older database — then read without it
+  /// and treat the row as approved.
+  Future<Map<String, dynamic>?> _readProfile(
+    SupabaseClient client,
+    String uid,
+  ) async {
+    try {
+      return await client
+          .from('profiles')
+          .select('role, name, status')
+          .eq('id', uid)
+          .maybeSingle();
+    } catch (_) {
+      return await client
+          .from('profiles')
+          .select('role, name')
+          .eq('id', uid)
+          .maybeSingle();
+    }
+  }
+
+  /// Create the profiles row for a user that has none (the Day 1
+  /// signup flow never created one). The requested role comes from
+  /// the signup metadata; 'admin' is never granted here — only the
+  /// owner's email becomes admin, everyone else starts pending.
+  Future<void> _ensureProfile(SupabaseClient client, String uid) async {
+    try {
+      final email = user.value?.email ?? '';
+      final meta = user.value?.userMetadata ?? {};
+      var requestedRole =
+          (meta['role'] as String? ?? 'staff').toLowerCase();
+      if (requestedRole != 'manager' && requestedRole != 'staff') {
+        requestedRole = 'staff';
+      }
+      final isOwner = email.toLowerCase() == adminEmail;
+      final metaName = (meta['full_name'] as String?)?.trim() ?? '';
+      final name = metaName.isNotEmpty
+          ? metaName
+          : (email.contains('@') ? email.split('@').first : '');
+      final row = {
+        'id': uid,
+        'email': email,
+        'name': name,
+        'role': isOwner ? 'admin' : requestedRole,
+        'status': isOwner ? 'approved' : 'pending',
+      };
+      try {
+        await client.from('profiles').insert(row);
+      } catch (_) {
+        // Status column may not exist yet — insert without it.
+        await client.from('profiles').insert({
+          'id': uid,
+          'email': email,
+          'name': name,
+          'role': isOwner ? 'admin' : requestedRole,
+        });
+      }
+    } catch (_) {
+      // Creating the row is best-effort; the app keeps the old
+      // 'staff' fallback instead of crashing.
+    }
+  }
+
+  void _applyProfileRow(Map<String, dynamic> row) {
+    role.value = row['role'] as String?;
+    status.value = row['status'] as String? ?? 'approved';
+    final name = row['name'] as String?;
+    if (name != null && name.isNotEmpty) displayName.value = name;
   }
 
   Future<void> _loadRole() async {
     final client = _client;
     final uid = user.value?.id;
-    if (client == null || uid == null) return;
+    if (client == null || uid == null) {
+      roleLoaded.value = true;
+      return;
+    }
     try {
-      final row = await client
-          .from('profiles')
-          .select('role, name')
-          .eq('id', uid)
-          .maybeSingle();
-      if (row != null) {
-        role.value = row['role'] as String?;
-        final name = row['name'] as String?;
-        if (name != null && name.isNotEmpty) displayName.value = name;
+      var row = await _readProfile(client, uid);
+      if (row == null) {
+        await _ensureProfile(client, uid);
+        row = await _readProfile(client, uid);
       }
+      if (row != null) _applyProfileRow(row);
     } catch (_) {
       // Profiles table may not exist yet — keep the default role.
+    } finally {
+      roleLoaded.value = true;
     }
   }
 
@@ -90,6 +190,7 @@ class AuthController extends GetxController {
         password: password,
       );
       user.value = res.user;
+      if (res.user != null) await _loadRole();
       return res.user != null;
     } on AuthException catch (e) {
       errorMessage.value = e.message;
@@ -114,30 +215,32 @@ class AuthController extends GetxController {
           'Supabase is not connected yet. Add the project keys first.';
       return false;
     }
+    // No new signup may become admin — only manager or staff.
+    final requestedRole = role == 'manager' ? 'manager' : 'staff';
     isLoading.value = true;
     errorMessage.value = null;
     try {
       final res = await client.auth.signUp(
         email: email,
         password: password,
-        data: {'full_name': fullName, 'role': role},
+        data: {'full_name': fullName, 'role': requestedRole},
       );
       final newUser = res.user;
       if (newUser == null) return false;
-      // Save the name + role in profiles (id, email, name, role).
+      // Best-effort profile row: with email confirmation on there
+      // is no session yet, so this usually cannot run — the row is
+      // created at first login instead (see _ensureProfile).
       try {
         await client.from('profiles').insert({
           'id': newUser.id,
           'email': email,
           'name': fullName,
-          'role': role,
+          'role': requestedRole,
+          'status': 'pending',
         });
       } catch (_) {}
       user.value = client.auth.currentUser;
-      // Show the name + role straight away (profile fetch follows).
-      displayName.value = fullName;
-      // `role` here is the signUp parameter; the field needs `this`.
-      this.role.value = role;
+      if (user.value != null) await _loadRole();
       return true;
     } on AuthException catch (e) {
       errorMessage.value = e.message;
@@ -156,6 +259,8 @@ class AuthController extends GetxController {
     } catch (_) {}
     user.value = null;
     role.value = null;
+    status.value = null;
     displayName.value = null;
+    roleLoaded.value = false;
   }
 }

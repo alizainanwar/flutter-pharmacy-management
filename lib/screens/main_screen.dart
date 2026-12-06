@@ -1,23 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../controllers/auth_controller.dart';
 import '../controllers/nav_controller.dart';
 import '../widgets/app_shell.dart';
 import 'add_product_screen.dart';
+import 'admin_approvals_screen.dart';
 import 'home_screen.dart';
+import 'invoices_screen.dart';
 import 'products_screen.dart';
 import 'purchases_screen.dart';
 import 'reports_screen.dart';
 import 'sales_screen.dart';
 import 'shops_screen.dart';
 import 'stock_screen.dart';
+import 'transfer_screen.dart';
 
-/// Main screen: the dark sidebar shell with a content switcher.
+/// Main screen: the sidebar shell with a content switcher.
 /// The sidebar picks the section; the content area shows it.
 class MainScreen extends StatelessWidget {
   const MainScreen({super.key});
 
-  Widget _content(int index) {
+  Widget _content(int index, bool isAdmin) {
     switch (index) {
       case 1:
         return const ProductsScreen();
@@ -31,6 +35,15 @@ class MainScreen extends StatelessWidget {
         return const ShopsScreen();
       case 6:
         return const ReportsScreen();
+      case 7:
+        return const TransferScreen();
+      case 8:
+        return const InvoicesScreen();
+      case 9:
+        // Approvals is admin-only; anyone else gets the dashboard.
+        return isAdmin
+            ? const AdminApprovalsScreen()
+            : const HomeScreen();
       case 0:
       default:
         return const HomeScreen();
@@ -40,8 +53,10 @@ class MainScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nav = Get.find<NavController>();
+    final auth = Get.find<AuthController>();
     return Obx(() {
       final index = nav.selectedIndex.value;
+      final isAdmin = auth.isAdmin;
       final showAdd = index == 0 || index == 1;
       return AppShell(
         title: nav.title,
@@ -52,7 +67,7 @@ class MainScreen extends StatelessWidget {
                 ),
               ]
             : null,
-        child: _content(index),
+        child: _content(index, isAdmin),
       );
     });
   }

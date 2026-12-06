@@ -7,7 +7,9 @@ import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
 
-const _roles = ['admin', 'manager', 'staff'];
+/// Only Manager and Staff can sign up — no new signup may become
+/// admin. A new account stays pending until the admin approves it.
+const _roles = ['manager', 'staff'];
 
 /// Sign up in the Teacher-app style: a light lavender page with
 /// a centered white card (fields, role chips, button).
@@ -170,12 +172,14 @@ class SignUpScreen extends StatelessWidget {
                           );
                           if (!ok) return;
                           if (auth.isLoggedIn) {
+                            // Signed straight in: AuthGate shows the
+                            // waiting screen until the admin approves.
                             Get.offAll(() => const AuthGate());
                           } else {
                             Get.back();
                             Get.snackbar(
                               'Account created',
-                              'Please log in with your new account.',
+                              'Confirm your email, then wait for the admin to approve your account.',
                             );
                           }
                         },

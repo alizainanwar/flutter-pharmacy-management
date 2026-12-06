@@ -43,7 +43,11 @@ class StockMovement {
       quantity: (map['quantity'] as num?)?.toInt() ?? 0,
       price: (map['price'] as num?)?.toDouble() ?? 0,
       supplier: map['supplier'] as String? ?? map['source'] as String? ?? '',
-      shopId: map['shop_id']?.toString() ?? '',
+      // A transfer stores the receiving shop's id in `destination`.
+      shopId:
+          map['shop_id']?.toString() ??
+          map['destination']?.toString() ??
+          '',
       soldBy: map['sold_by'] as String? ?? '',
       soldById: map['sold_by_id']?.toString() ?? '',
       // Accept the older `reference` name too.
@@ -60,6 +64,7 @@ class StockMovement {
       'quantity': quantity,
       'price': price,
       'source': supplier,
+      'destination': shopId,
       'sold_by': soldBy,
       'sold_by_id': soldById,
       'reference': note,

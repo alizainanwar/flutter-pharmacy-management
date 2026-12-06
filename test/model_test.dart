@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_pharmacy_management/controllers/inventory_controller.dart';
+import 'package:flutter_pharmacy_management/controllers/transfer_controller.dart';
 import 'package:flutter_pharmacy_management/models/invoice.dart';
 import 'package:flutter_pharmacy_management/models/product.dart';
+import 'package:flutter_pharmacy_management/models/profile.dart';
 import 'package:flutter_pharmacy_management/models/stock_movement.dart';
 
 void main() {
@@ -184,7 +186,72 @@ void main() {
         lineTotal: 1500,
       );
       expect(item.toJson()['quantity'], 10);
-      expect(item.toJson()['line_total'], 1500.0);
+      expect(item.lineTotal, 1500.0);
+      // The table has no line_total column, so toJson leaves it out.
+      expect(item.toJson().containsKey('line_total'), isFalse);
+    });
+  });
+
+  group('Profile', () {
+    test('parses role and approval status', () {
+      final profile = Profile.fromMap({
+        'id': 'u1',
+        'email': 'new@example.com',
+        'name': 'New User',
+        'role': 'manager',
+        'status': 'pending',
+      });
+      expect(profile.role, 'manager');
+      expect(profile.status, 'pending');
+    });
+
+    test('rows without a status read as approved', () {
+      final profile = Profile.fromMap({
+        'id': 'u2',
+        'email': 'old@example.com',
+        'name': 'Old User',
+        'role': 'staff',
+      });
+      expect(profile.status, 'approved');
+    });
+
+    test('copyWith changes only role and status', () {
+      const profile = Profile(
+        id: 'u3',
+        email: 'a@example.com',
+        name: 'A',
+        role: 'staff',
+        status: 'pending',
+      );
+      final approved = profile.copyWith(role: 'manager', status: 'approved');
+      expect(approved.role, 'manager');
+      expect(approved.status, 'approved');
+      expect(approved.email, 'a@example.com');
+      expect(profile.status, 'pending');
+    });
+  });
+
+  group('Invoice numbers and transfer totals', () {
+    test('buildInvoiceNumber uses date and sequence', () {
+      expect(
+        buildInvoiceNumber(DateTime(2026, 12, 6), 0),
+        'INV-20261206-0001',
+      );
+      expect(
+        buildInvoiceNumber(DateTime(2026, 12, 6), 2),
+        'INV-20261206-0003',
+      );
+    });
+
+    test('transferLinesTotal sums price x quantity', () {
+      expect(
+        transferLinesTotal([
+          (price: 120.0, quantity: 10),
+          (price: 50.0, quantity: 4),
+        ]),
+        1400.0,
+      );
+      expect(transferLinesTotal([]), 0.0);
     });
   });
 }

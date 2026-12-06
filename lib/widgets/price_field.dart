@@ -9,12 +9,14 @@ class PriceField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final String? hint;
+  final ValueChanged<String>? onChanged;
 
   const PriceField({
     super.key,
     required this.controller,
     required this.label,
     this.hint,
+    this.onChanged,
   });
 
   @override
@@ -22,6 +24,7 @@ class PriceField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,

@@ -14,12 +14,18 @@ class AppSidebar extends StatelessWidget {
   const AppSidebar({super.key});
 
   /// Menu groups: section header + the NavController indices
-  /// that belong to it. Same 7 items, same order, same icons.
+  /// that belong to it. Transfers and Invoices sit under BUSINESS;
+  /// Approvals has its own ADMIN group and only shows for the admin.
   static const _groups = <({String title, List<int> items})>[
     (title: 'MAIN', items: [0, 1, 2]),
-    (title: 'BUSINESS', items: [3, 4, 5]),
+    (title: 'BUSINESS', items: [3, 4, 5, 7, 8]),
     (title: 'INSIGHTS', items: [6]),
   ];
+
+  static const _adminGroup = (
+    title: 'ADMIN',
+    items: [NavController.approvalsIndex],
+  );
 
   Widget _menuItem(
     BuildContext context,
@@ -126,18 +132,22 @@ class AppSidebar extends StatelessWidget {
           Expanded(
             child: Obx(() {
               final selected = nav.selectedIndex.value;
+              final groups = [
+                ..._groups,
+                if (auth.isAdmin) _adminGroup,
+              ];
               return ListView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 12,
                 ),
                 children: [
-                  for (var g = 0; g < _groups.length; g++) ...[
+                  for (var g = 0; g < groups.length; g++) ...[
                     if (g > 0) const SizedBox(height: 16),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
                       child: Text(
-                        _groups[g].title,
+                        groups[g].title,
                         style: const TextStyle(
                           color: AppTheme.muted,
                           fontSize: 11,
@@ -146,7 +156,7 @@ class AppSidebar extends StatelessWidget {
                         ),
                       ),
                     ),
-                    for (final index in _groups[g].items)
+                    for (final index in groups[g].items)
                       _menuItem(
                         context,
                         nav,

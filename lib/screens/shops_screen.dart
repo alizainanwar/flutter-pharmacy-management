@@ -3,7 +3,9 @@ import 'package:get/get.dart';
 
 import '../controllers/shop_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_button.dart';
 import '../widgets/empty_state.dart';
+import 'add_shop_screen.dart';
 
 /// Shops that receive stock from the central store, as
 /// Teacher-style cards: white with a very light pastel tint,
@@ -25,17 +27,37 @@ class ShopsScreen extends StatelessWidget {
         );
       }
       if (items.isEmpty) {
-        return const Padding(
-          padding: EdgeInsets.all(16),
-          child: EmptyState(
-            icon: Icons.store_outlined,
-            title: 'No shops yet',
-            subtitle: 'Shops will appear here once added.',
-            accent: AppTheme.cardOrange,
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const EmptyState(
+                icon: Icons.store_outlined,
+                title: 'No shops yet',
+                subtitle: 'Add a shop to send it stock from the store.',
+                accent: AppTheme.cardOrange,
+              ),
+              const SizedBox(height: 16),
+              AppButton(
+                label: 'Add a shop',
+                icon: Icons.add,
+                onPressed: () => Get.to(() => AddShopScreen()),
+              ),
+            ],
           ),
         );
       }
-      return ListView.builder(
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppButton(
+            label: 'Add a shop',
+            icon: Icons.add,
+            onPressed: () => Get.to(() => AddShopScreen()),
+          ),
+          const SizedBox(height: 16),
+          ListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: items.length,
@@ -98,6 +120,8 @@ class ShopsScreen extends StatelessWidget {
             ),
           );
         },
+          ),
+        ],
       );
     });
   }

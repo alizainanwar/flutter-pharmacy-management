@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:flutter_pharmacy_management/models/invoice.dart';
 import 'package:flutter_pharmacy_management/models/product.dart';
 import 'package:flutter_pharmacy_management/models/stock_movement.dart';
 import 'package:flutter_pharmacy_management/widgets/app_button.dart';
+import 'package:flutter_pharmacy_management/widgets/invoice_tile.dart';
 import 'package:flutter_pharmacy_management/widgets/movement_tile.dart';
 import 'package:flutter_pharmacy_management/widgets/price_field.dart';
 import 'package:flutter_pharmacy_management/widgets/product_tile.dart';
@@ -128,5 +130,33 @@ void main() {
     expect(find.text('Rs '), findsOneWidget);
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller?.text, '120');
+  });
+
+  testWidgets('InvoiceTile shows number, shop and total', (tester) async {
+    const invoice = Invoice(
+      id: 'i1',
+      invoiceNumber: 'INV-20261206-0001',
+      shopId: 's1',
+      total: 1500,
+      soldBy: 'Ali Zain Anwar',
+      createdAt: null,
+    );
+    var tapped = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: InvoiceTile(
+            invoice: invoice,
+            shopName: 'City Medical Store',
+            onTap: () => tapped = true,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('INV-20261206-0001'), findsOneWidget);
+    expect(find.textContaining('City Medical Store'), findsOneWidget);
+    expect(find.text('Rs 1500'), findsOneWidget);
+    await tester.tap(find.text('INV-20261206-0001'));
+    expect(tapped, isTrue);
   });
 }

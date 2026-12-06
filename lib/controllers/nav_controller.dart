@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 /// Which main section the sidebar shows: Dashboard, Products,
-/// Stock, Sales, Purchases, Shops or Reports.
+/// Stock, Sales, Purchases, Shops, Reports, Transfers, Invoices
+/// or Approvals (admin only).
 class NavController extends GetxController {
   static const labels = [
     'Dashboard',
@@ -12,6 +13,9 @@ class NavController extends GetxController {
     'Purchases',
     'Shops',
     'Reports',
+    'Transfers',
+    'Invoices',
+    'Approvals',
   ];
 
   static const icons = [
@@ -22,7 +26,13 @@ class NavController extends GetxController {
     Icons.shopping_cart,
     Icons.store,
     Icons.bar_chart,
+    Icons.swap_horiz,
+    Icons.receipt_long,
+    Icons.how_to_reg,
   ];
+
+  /// Index of Approvals — only the admin ever sees it.
+  static const approvalsIndex = 9;
 
   final selectedIndex = 0.obs;
 
