@@ -109,6 +109,9 @@ class _HorizontalCardRowState extends State<HorizontalCardRow> {
     // the user is interacting: jumpTo from the drift timer
     // dispatches the same start/end notifications as a drag,
     // so notifications cannot tell the two apart.
+    // No Scrollbar here on purpose: the auto-scroll drift would
+    // keep its thumb visible at all times, drawing a grey line
+    // under the cards. The row scrolls by drag/swipe alone.
     return Listener(
       onPointerDown: (_) => _onUserScrollStart(),
       onPointerUp: (_) => _onUserScrollEnd(),
@@ -119,31 +122,25 @@ class _HorizontalCardRowState extends State<HorizontalCardRow> {
           _onUserScrollEnd();
         }
       },
-      child: Scrollbar(
+      child: SingleChildScrollView(
         controller: _controller,
-        thumbVisibility: false,
-        thickness: 4,
-        radius: const Radius.circular(2),
-        child: SingleChildScrollView(
-          controller: _controller,
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          child: Padding(
-            // Room for the cards' soft shadows so they are not
-            // clipped at the row's top and bottom edges.
-            padding: const EdgeInsets.only(top: 4, bottom: 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < cards.length; i++) ...[
-                  if (i > 0) SizedBox(width: widget.gap),
-                  SizedBox(
-                    width: widget.cardWidth,
-                    child: cards[i],
-                  ),
-                ],
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        child: Padding(
+          // Room for the cards' soft shadows so they are not
+          // clipped at the row's top and bottom edges.
+          padding: const EdgeInsets.only(top: 4, bottom: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < cards.length; i++) ...[
+                if (i > 0) SizedBox(width: widget.gap),
+                SizedBox(
+                  width: widget.cardWidth,
+                  child: cards[i],
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),
