@@ -13,8 +13,10 @@ import '../widgets/stat_card.dart';
 
 /// Dashboard in the Teacher-app style the owner asked for:
 /// greeting header (avatar + Good Morning + real name + bell),
-/// pastel Quick Access cards, then the real stat numbers and
-/// the Today's Sell / Purchase / Low Stock panels.
+/// the purple Welcome Back hero card with the Overview stat
+/// cards scrolling inside it, pastel Quick Access cards, then
+/// the Overview row again and the Today's Sell / Purchase /
+/// Low Stock panels.
 /// All colors are FLAT solid — no gradients.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -188,6 +190,11 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _GreetingHeader(name: displayName),
+              const SizedBox(height: 16),
+              _WelcomeHeroCard(
+                stats: stats,
+                statCardWidth: statCardWidth,
+              ),
               const SizedBox(height: 24),
               DashboardSection(
                 title: 'Quick Access',
@@ -366,5 +373,151 @@ class _GreetingHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Solid purple welcome hero card, like the reference:
+/// a translucent date pill, big "Welcome Back!", a subtitle,
+/// and a medication icon in a translucent white rounded square.
+/// Large translucent circles decorate the flat purple background.
+/// The Overview stat cards also scroll inside the card, in front
+/// of the "Welcome Back!" text, on the same slow auto-scroll loop
+/// as the Overview section below. The white stat cards stay
+/// readable on the purple background.
+class _WelcomeHeroCard extends StatelessWidget {
+  final List<Widget> stats;
+  final double statCardWidth;
+
+  const _WelcomeHeroCard({
+    required this.stats,
+    required this.statCardWidth,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppTheme.heroPurple,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [AppTheme.glowShadow(AppTheme.heroPurple)],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -40,
+            top: -60,
+            child: Container(
+              width: 180,
+              height: 180,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Positioned(
+            right: 70,
+            bottom: -80,
+            child: Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.calendar_today,
+                            size: 14,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            _heroDateLabel(),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      padding: const EdgeInsets.all(14),
+                      child: const Icon(
+                        Icons.medication,
+                        color: Colors.white,
+                        size: 34,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                HorizontalCardRow(
+                  cardWidth: statCardWidth,
+                  autoScroll: true,
+                  children: stats,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Welcome Back!',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Ready for a productive day?',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.92),
+                    fontSize: 15,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _heroDateLabel() {
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  final now = DateTime.now();
+  return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
 }
 
