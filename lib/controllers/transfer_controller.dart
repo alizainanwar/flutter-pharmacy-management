@@ -132,6 +132,10 @@ class TransferController extends GetxController {
     }
   }
 
+  /// Invoices whose payment is still pending (none marked paid).
+  List<Invoice> get pendingInvoices =>
+      invoices.where((i) => i.isPendingPayment).toList();
+
   /// Line items of one invoice, with the product names resolved
   /// by the caller from the product list.
   Future<List<InvoiceItem>> loadItems(String invoiceId) async {
