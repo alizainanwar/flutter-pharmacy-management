@@ -1,4 +1,9 @@
 /// An invoice for stock sent from the central store to a shop.
+///
+/// `paymentStatus` is 'paid' or 'pending'. The invoices table has
+/// no payment_status column yet (Day 4 adds it with Mark Paid), so
+/// every invoice reads as pending until then — correct, since no
+/// invoice can be marked paid yet.
 class Invoice {
   final String id;
   final String invoiceNumber;
@@ -6,6 +11,7 @@ class Invoice {
   final double total;
   final String soldBy;
   final DateTime? createdAt;
+  final String paymentStatus;
 
   const Invoice({
     required this.id,
@@ -14,7 +20,11 @@ class Invoice {
     this.total = 0,
     this.soldBy = '',
     this.createdAt,
+    this.paymentStatus = 'pending',
   });
+
+  /// True while the shop still owes the money.
+  bool get isPendingPayment => paymentStatus != 'paid';
 
   factory Invoice.fromMap(Map<String, dynamic> map) {
     final created = map['created_at'];
@@ -25,6 +35,7 @@ class Invoice {
       total: (map['total'] as num?)?.toDouble() ?? 0,
       soldBy: map['sold_by'] as String? ?? '',
       createdAt: created == null ? null : DateTime.tryParse(created.toString()),
+      paymentStatus: map['payment_status'] as String? ?? 'pending',
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_pharmacy_management/controllers/inventory_controller.dart';
 import 'package:flutter_pharmacy_management/controllers/transfer_controller.dart';
+import 'package:flutter_pharmacy_management/models/app_notification.dart';
 import 'package:flutter_pharmacy_management/models/invoice.dart';
 import 'package:flutter_pharmacy_management/models/product.dart';
 import 'package:flutter_pharmacy_management/models/profile.dart';
@@ -228,6 +229,103 @@ void main() {
       expect(approved.status, 'approved');
       expect(approved.email, 'a@example.com');
       expect(profile.status, 'pending');
+    });
+  });
+
+  group('Invoice payment status', () {
+    test('reads payment_status, defaults to pending', () {
+      final paid = Invoice.fromMap({
+        'id': 'i1',
+        'invoice_number': 'INV-0001',
+        'shop_id': 's1',
+        'total': 1500,
+        'payment_status': 'paid',
+      });
+      expect(paid.paymentStatus, 'paid');
+      expect(paid.isPendingPayment, isFalse);
+      final fresh = Invoice.fromMap({
+        'id': 'i2',
+        'invoice_number': 'INV-0002',
+        'shop_id': 's1',
+        'total': 800,
+      });
+      expect(fresh.paymentStatus, 'pending');
+      expect(fresh.isPendingPayment, isTrue);
+    });
+  });
+
+  group('Notifications', () {
+    final low = Product.fromMap({
+      'id': 'p1',
+      'name': 'ghhj',
+      'stock_quantity': 0,
+      'min_stock': 90,
+    });
+    const invoice = Invoice(
+      id: 'i1',
+      invoiceNumber: 'INV-20261206-0001',
+      shopId: 's1',
+      total: 1500,
+    );
+    const pendingUser = Profile(
+      id: 'u1',
+      email: 'new@example.com',
+      name: 'New User',
+      role: 'manager',
+      status: 'pending',
+    );
+
+    test('builds low stock, pending payment and approval items', () {
+      final items = buildNotifications(
+        lowStockProducts: [low],
+        pendingInvoices: [invoice],
+        shopNames: {'s1': 'City Medical Store'},
+        pendingUsers: [pendingUser],
+        isAdmin: true,
+      );
+      expect(items.length, 3);
+      expect(items[0].kind, AppNotificationKind.lowStock);
+      expect(items[0].title, 'ghhj is low on stock');
+      expect(items[0].subtitle, '0 left, minimum 90');
+      expect(items[0].product, low);
+      expect(items[1].kind, AppNotificationKind.pendingPayment);
+      expect(
+        items[1].title,
+        'Invoice INV-20261206-0001 to City Medical Store',
+      );
+      expect(items[1].subtitle, 'Rs 1500 pending');
+      expect(items[1].invoice, invoice);
+      expect(items[2].kind, AppNotificationKind.pendingApproval);
+      expect(items[2].title, 'New signup waiting: New User');
+      expect(items[2].subtitle, 'Manager — waiting for approval');
+    });
+
+    test('hides pending approvals from non-admins', () {
+      final items = buildNotifications(
+        lowStockProducts: [low],
+        pendingInvoices: [invoice],
+        shopNames: {'s1': 'City Medical Store'},
+        pendingUsers: [pendingUser],
+        isAdmin: false,
+      );
+      expect(items.length, 2);
+      expect(
+        items.map((i) => i.kind),
+        everyElement(isNot(AppNotificationKind.pendingApproval)),
+      );
+    });
+
+    test('empty when nothing is pending', () {
+      expect(
+        buildNotifications(
+          lowStockProducts: [],
+          pendingInvoices: [],
+          shopNames: {},
+          pendingUsers: [],
+          isAdmin: true,
+        ),
+        isEmpty,
+      );
     });
   });
 

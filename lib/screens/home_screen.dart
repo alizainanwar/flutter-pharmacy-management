@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../controllers/admin_controller.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/inventory_controller.dart';
 import '../controllers/nav_controller.dart';
+import '../controllers/transfer_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dashboard_section.dart';
 import '../widgets/horizontal_card_row.dart';
+import '../widgets/notifications_panel.dart';
 import '../widgets/quick_access_card.dart';
 import '../widgets/section_panel.dart';
 import '../widgets/stat_card.dart';
@@ -27,6 +30,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = Get.find<AuthController>();
     final inventory = Get.find<InventoryController>();
+    final transfer = Get.find<TransferController>();
+    final admin = Get.find<AdminController>();
     final nav = Get.find<NavController>();
 
     return Obx(() {
@@ -39,6 +44,12 @@ class HomeScreen extends StatelessWidget {
       final todaySales = inventory.todaysSalesAmount;
       final monthSales = inventory.monthSalesAmount;
       final stockValue = inventory.stockValue;
+      // Bell badge: low stock + invoices awaiting payment +
+      // signups waiting for approval (admin only).
+      final notificationCount =
+          lowProducts.length +
+          transfer.pendingInvoices.length +
+          (auth.isAdmin ? admin.pendingUsers.length : 0);
       final name = auth.displayName.value;
       final displayName = (name != null && name.isNotEmpty)
           ? name
@@ -200,7 +211,11 @@ class HomeScreen extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _GreetingHeader(name: displayName),
+              _GreetingHeader(
+                name: displayName,
+                notificationCount: notificationCount,
+                onBellTap: () => showNotificationsPanel(context),
+              ),
               const SizedBox(height: 16),
               // The hero holds one row: the Welcome Back text,
               // then the compact Overview cards scrolling on
@@ -287,11 +302,19 @@ class HomeScreen extends StatelessWidget {
 
 /// Greeting header: circular avatar with a purple ring, the
 /// time-of-day greeting above the real user name, and a bell
-/// in a white rounded square with a red dot.
+/// in a white rounded square. Tapping the bell opens the
+/// notifications panel; the red badge shows how many alerts
+/// there are, and is hidden when there are none.
 class _GreetingHeader extends StatelessWidget {
   final String name;
+  final int notificationCount;
+  final VoidCallback onBellTap;
 
-  const _GreetingHeader({required this.name});
+  const _GreetingHeader({
+    required this.name,
+    required this.notificationCount,
+    required this.onBellTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -343,36 +366,58 @@ class _GreetingHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.border),
-                boxShadow: [AppTheme.softShadow],
-              ),
-              padding: const EdgeInsets.all(10),
-              child: const Icon(
-                Icons.notifications_outlined,
-                color: AppTheme.ink,
-                size: 24,
-              ),
-            ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: Container(
-                width: 9,
-                height: 9,
-                decoration: const BoxDecoration(
-                  color: AppTheme.danger,
-                  shape: BoxShape.circle,
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onBellTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppTheme.border),
+                    boxShadow: [AppTheme.softShadow],
+                  ),
+                  padding: const EdgeInsets.all(10),
+                  child: const Icon(
+                    Icons.notifications_outlined,
+                    color: AppTheme.ink,
+                    size: 24,
+                  ),
                 ),
-              ),
+                if (notificationCount > 0)
+                  Positioned(
+                    top: -5,
+                    right: -5,
+                    child: Container(
+                      constraints: const BoxConstraints(
+                        minWidth: 18,
+                        minHeight: 18,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: AppTheme.danger,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        notificationCount > 9
+                            ? '9+'
+                            : '$notificationCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ],
+          ),
         ),
       ],
     );
