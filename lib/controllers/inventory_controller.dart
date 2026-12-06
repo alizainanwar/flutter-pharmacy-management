@@ -26,6 +26,23 @@ class InventoryController extends GetxController {
   final movements = <StockMovement>[].obs;
   final isLoading = false.obs;
 
+  /// Live search text from the Products screen.
+  final searchQuery = ''.obs;
+
+  /// Products matching the search (name or category,
+  /// case-insensitive); everything when the query is empty.
+  List<Product> get filteredProducts {
+    final q = searchQuery.value.trim().toLowerCase();
+    if (q.isEmpty) return products.toList();
+    return products
+        .where(
+          (p) =>
+              p.name.toLowerCase().contains(q) ||
+              p.category.toLowerCase().contains(q),
+        )
+        .toList();
+  }
+
   int get totalProducts => products.length;
 
   int get lowStockCount => products.where((p) => p.isLowStock).length;

@@ -11,6 +11,23 @@ class ShopController extends GetxController {
   final shops = <Shop>[].obs;
   final isLoading = false.obs;
 
+  /// Live search text from the Shops screen.
+  final searchQuery = ''.obs;
+
+  /// Shops matching the search (name or address,
+  /// case-insensitive); everything when the query is empty.
+  List<Shop> get filteredShops {
+    final q = searchQuery.value.trim().toLowerCase();
+    if (q.isEmpty) return shops.toList();
+    return shops
+        .where(
+          (s) =>
+              s.name.toLowerCase().contains(q) ||
+              s.address.toLowerCase().contains(q),
+        )
+        .toList();
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -50,6 +67,32 @@ class ShopController extends GetxController {
         'location': address.trim(),
         'phone': phone.trim(),
       });
+      await loadShops();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Update an existing shop's details. Only the name, address
+  /// and phone columns change — nothing else on the row.
+  Future<bool> updateShop(
+    Shop shop, {
+    required String name,
+    String address = '',
+    String phone = '',
+  }) async {
+    final client = _service.client;
+    if (client == null || name.trim().isEmpty) return false;
+    try {
+      await client
+          .from('shops')
+          .update({
+            'name': name.trim(),
+            'location': address.trim(),
+            'phone': phone.trim(),
+          })
+          .eq('id', shop.id);
       await loadShops();
       return true;
     } catch (_) {

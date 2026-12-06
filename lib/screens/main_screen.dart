@@ -5,6 +5,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/nav_controller.dart';
 import '../widgets/app_shell.dart';
 import 'add_product_screen.dart';
+import 'add_shop_screen.dart';
 import 'admin_approvals_screen.dart';
 import 'home_screen.dart';
 import 'invoices_screen.dart';
@@ -57,17 +58,38 @@ class MainScreen extends StatelessWidget {
     return Obx(() {
       final index = nav.selectedIndex.value;
       final isAdmin = auth.isAdmin;
-      final showAdd = index == 0 || index == 1;
-      return AppShell(
-        title: nav.title,
-        actions: showAdd
-            ? [
-                AddNewButton(
-                  onPressed: () => Get.to(() => AddProductScreen()),
-                ),
-              ]
-            : null,
-        child: _content(index, isAdmin),
+      final canGoBack = nav.canGoBack;
+      // The top-bar Add button opens the add screen for the
+      // section in view: a product on Dashboard/Products, a
+      // shop on Shops. Other sections have their own add
+      // entry points (or none).
+      final showAdd = index == 0 || index == 1 || index == 5;
+      // Android back: go to the previous section while there is
+      // one; only on Dashboard (history empty) may the app close
+      // as normal. Pushed sub-screens (Product Detail, Add
+      // Product, ...) are separate routes above this one, so
+      // their own back button / system back still pops them.
+      return PopScope(
+        canPop: !canGoBack,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) nav.goBack();
+        },
+        child: AppShell(
+          title: nav.title,
+          actions: showAdd
+              ? [
+                  AddNewButton(
+                    label: index == 5 ? 'Add Shop' : 'Add New',
+                    onPressed: () => Get.to(
+                      () => index == 5
+                          ? AddShopScreen()
+                          : AddProductScreen(),
+                    ),
+                  ),
+                ]
+              : null,
+          child: _content(index, isAdmin),
+        ),
       );
     });
   }

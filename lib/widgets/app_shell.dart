@@ -63,30 +63,48 @@ class AppShell extends StatelessWidget {
         }),
       );
     }
-    return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        centerTitle: false,
-        titleSpacing: 4,
-        elevation: 2,
-        shadowColor: Colors.black.withValues(alpha: 0.06),
-        title: _TitleBlock(title: title, fontSize: 20),
-        actions: [
-          const _RefreshButton(),
-          const SizedBox(width: 6),
-          ...?actions,
-          const SizedBox(width: 8),
-        ],
-      ),
-      drawer: const Drawer(
-        backgroundColor: AppTheme.sidebarBg,
-        child: AppSidebar(),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: child,
-      ),
-    );
+    // Narrow screens: the AppBar leading is the back arrow
+    // whenever there is a previous section, and the drawer
+    // hamburger (automatic) on Dashboard. The back button
+    // takes priority — the drawer is one back tap away.
+    return Obx(() {
+      final nav = Get.find<NavController>();
+      final canGoBack = nav.canGoBack;
+      return Scaffold(
+        backgroundColor: AppTheme.background,
+        appBar: AppBar(
+          centerTitle: false,
+          titleSpacing: 4,
+          elevation: 2,
+          shadowColor: Colors.black.withValues(alpha: 0.06),
+          leading: canGoBack
+              ? IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back,
+                    color: AppTheme.primary,
+                  ),
+                  tooltip: 'Back',
+                  onPressed: nav.goBack,
+                )
+              : null,
+          title: _TitleBlock(title: title, fontSize: 20),
+          actions: [
+            const _RefreshButton(),
+            const SizedBox(width: 6),
+            ...?actions,
+            const SizedBox(width: 8),
+          ],
+        ),
+        drawer: const Drawer(
+          backgroundColor: AppTheme.sidebarBg,
+          child: AppSidebar(),
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: child,
+        ),
+      );
+    });
   }
 }
 
@@ -119,6 +137,7 @@ class _TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
+          const _BackButton(),
           const _SidebarToggleButton(),
           const SizedBox(width: 10),
           Expanded(
@@ -132,6 +151,51 @@ class _TopBar extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Back arrow in the top bar on wide screens: shown only when
+/// the nav history has a previous section (hidden on Dashboard).
+/// Same circular pastel button as the sidebar toggle. Tapping
+/// it goes back to the previous section instead of closing the
+/// app. Renders nothing when there is nowhere to go back to.
+class _BackButton extends StatelessWidget {
+  const _BackButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = Get.find<NavController>();
+    return Obx(() {
+      if (!nav.canGoBack) return const SizedBox.shrink();
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Material(
+            color: AppTheme.pastel(AppTheme.primary),
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: nav.goBack,
+              customBorder: const CircleBorder(),
+              child: Tooltip(
+                message: 'Back',
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 20,
+                    color: AppTheme.primary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
+      );
+    });
   }
 }
 
