@@ -13,8 +13,8 @@ import '../widgets/stat_card.dart';
 
 /// Dashboard in the Teacher-app style the owner asked for:
 /// greeting header (avatar + Good Morning + real name + bell),
-/// the purple Welcome Back hero card in its original size,
-/// a compact Overview row right below the hero card, pastel
+/// the purple Welcome Back hero card holding the compact
+/// Overview row in front of the Welcome Back content, pastel
 /// Quick Access cards, then the Overview row again and the
 /// Today's Sell / Purchase / Low Stock panels.
 /// All colors are FLAT solid — no gradients.
@@ -38,11 +38,11 @@ class HomeScreen extends StatelessWidget {
       final monthSales = inventory.monthSalesAmount;
       final stockValue = inventory.stockValue;
       final name = auth.displayName.value;
-      final displayName =
-          (name != null && name.isNotEmpty) ? name : auth.sellerName;
+      final displayName = (name != null && name.isNotEmpty)
+          ? name
+          : auth.sellerName;
       final names = {for (final p in products) p.id: p.name};
-      final todayOut =
-          todayMoves.where((m) => m.type == 'out').toList();
+      final todayOut = todayMoves.where((m) => m.type == 'out').toList();
       final todayIn = todayMoves.where((m) => m.type == 'in').toList();
 
       final quickAccess = <Widget>[
@@ -94,63 +94,63 @@ class HomeScreen extends StatelessWidget {
       // Overview section below, compact for the small row that
       // sits right under the Welcome Back hero card.
       List<Widget> buildStats({required bool compact}) => <Widget>[
-            StatCard(
-              title: 'Medicines',
-              value: '$total',
-              icon: Icons.medication,
-              accent: AppTheme.cardGreen,
-              subtitle: 'Total products',
-              onTap: () => nav.select(1),
-              index: 0,
-              compact: compact,
-            ),
-            StatCard(
-              title: "Today's Sales",
-              value: 'Rs ${todaySales.toStringAsFixed(0)}',
-              icon: Icons.point_of_sale,
-              accent: AppTheme.cardBlue,
-              subtitle: '${todayOut.length} sales today',
-              index: 1,
-              compact: compact,
-            ),
-            StatCard(
-              title: 'Sales Of Month',
-              value: 'Rs ${monthSales.toStringAsFixed(0)}',
-              icon: Icons.bar_chart,
-              accent: AppTheme.cardLightGreen,
-              subtitle: 'This month',
-              index: 2,
-              compact: compact,
-            ),
-            StatCard(
-              title: 'Stock Shortage',
-              value: '$lowCount',
-              icon: Icons.warning_amber_rounded,
-              accent: AppTheme.cardOrange,
-              subtitle: 'Low stock items',
-              onTap: () => nav.select(2),
-              index: 3,
-              compact: compact,
-            ),
-            StatCard(
-              title: 'Stock Value',
-              value: 'Rs ${stockValue.toStringAsFixed(0)}',
-              icon: Icons.account_balance_wallet,
-              accent: AppTheme.cardPurple,
-              subtitle: 'At cost price',
-              index: 4,
-              compact: compact,
-            ),
-            StatCard(
-              title: "Today's Movements",
-              value: '${todayMoves.length}',
-              icon: Icons.swap_horiz,
-              accent: AppTheme.cardTeal,
-              subtitle: 'Stock in + out today',
-              index: 5,
-              compact: compact,
-            ),
-          ];
+        StatCard(
+          title: 'Medicines',
+          value: '$total',
+          icon: Icons.medication,
+          accent: AppTheme.cardGreen,
+          subtitle: 'Total products',
+          onTap: () => nav.select(1),
+          index: 0,
+          compact: compact,
+        ),
+        StatCard(
+          title: "Today's Sales",
+          value: 'Rs ${todaySales.toStringAsFixed(0)}',
+          icon: Icons.point_of_sale,
+          accent: AppTheme.cardBlue,
+          subtitle: '${todayOut.length} sales today',
+          index: 1,
+          compact: compact,
+        ),
+        StatCard(
+          title: 'Sales Of Month',
+          value: 'Rs ${monthSales.toStringAsFixed(0)}',
+          icon: Icons.bar_chart,
+          accent: AppTheme.cardLightGreen,
+          subtitle: 'This month',
+          index: 2,
+          compact: compact,
+        ),
+        StatCard(
+          title: 'Stock Shortage',
+          value: '$lowCount',
+          icon: Icons.warning_amber_rounded,
+          accent: AppTheme.cardOrange,
+          subtitle: 'Low stock items',
+          onTap: () => nav.select(2),
+          index: 3,
+          compact: compact,
+        ),
+        StatCard(
+          title: 'Stock Value',
+          value: 'Rs ${stockValue.toStringAsFixed(0)}',
+          icon: Icons.account_balance_wallet,
+          accent: AppTheme.cardPurple,
+          subtitle: 'At cost price',
+          index: 4,
+          compact: compact,
+        ),
+        StatCard(
+          title: "Today's Movements",
+          value: '${todayMoves.length}',
+          icon: Icons.swap_horiz,
+          accent: AppTheme.cardTeal,
+          subtitle: 'Stock in + out today',
+          index: 5,
+          compact: compact,
+        ),
+      ];
 
       final stats = buildStats(compact: false);
       final compactStats = buildStats(compact: true);
@@ -164,8 +164,7 @@ class HomeScreen extends StatelessWidget {
             .map(
               (m) => PanelRow(
                 label: names[m.productId] ?? 'Medicine',
-                amount:
-                    '${m.quantity} x Rs ${m.price.toStringAsFixed(0)}',
+                amount: '${m.quantity} x Rs ${m.price.toStringAsFixed(0)}',
                 icon: Icons.remove_circle_outline,
                 amountColor: AppTheme.cardBlue,
               ),
@@ -181,8 +180,7 @@ class HomeScreen extends StatelessWidget {
             .map(
               (m) => PanelRow(
                 label: names[m.productId] ?? 'Medicine',
-                amount:
-                    '${m.quantity} x Rs ${m.price.toStringAsFixed(0)}',
+                amount: '${m.quantity} x Rs ${m.price.toStringAsFixed(0)}',
                 icon: Icons.add_circle_outline,
                 amountColor: AppTheme.cardGreen,
               ),
@@ -196,7 +194,7 @@ class HomeScreen extends StatelessWidget {
           // Quick Access is a plain 2-column grid, like it was
           // before the horizontal-scroll change. The Overview
           // rows stay horizontal and drift on their own; the
-          // compact row under the hero uses narrower cards.
+          // compact row inside the hero uses narrower cards.
           final statCardWidth = width >= 900 ? 240.0 : 170.0;
           final compactStatCardWidth = width >= 900 ? 200.0 : 140.0;
           final panelsWide = width >= 700;
@@ -205,14 +203,11 @@ class HomeScreen extends StatelessWidget {
             children: [
               _GreetingHeader(name: displayName),
               const SizedBox(height: 16),
-              const _WelcomeHeroCard(),
-              // The compact Overview row starts just after the
-              // Welcome Back card ends, with only a small gap.
-              const SizedBox(height: 12),
-              HorizontalCardRow(
-                cardWidth: compactStatCardWidth,
-                autoScroll: true,
-                children: compactStats,
+              // The hero holds the compact Overview row inside
+              // itself, in front of the Welcome Back content.
+              _WelcomeHeroCard(
+                compactStats: compactStats,
+                compactStatCardWidth: compactStatCardWidth,
               ),
               const SizedBox(height: 24),
               DashboardSection(
@@ -224,14 +219,14 @@ class HomeScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      // Tall enough for the icon row + title +
-                      // subtitle, even when the subtitle wraps
-                      // to two lines on a narrow phone.
-                      mainAxisExtent: 148,
-                    ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          // Tall enough for the icon row + title +
+                          // subtitle, even when the subtitle wraps
+                          // to two lines on a narrow phone.
+                          mainAxisExtent: 148,
+                        ),
                     itemCount: quickAccess.length,
                     itemBuilder: (context, index) => quickAccess[index],
                   ),
@@ -314,8 +309,8 @@ class _GreetingHeader extends StatelessWidget {
     final greeting = hour < 12
         ? 'Good Morning'
         : hour < 17
-            ? 'Good Afternoon'
-            : 'Good Evening';
+        ? 'Good Afternoon'
+        : 'Good Evening';
     return Row(
       children: [
         Container(
@@ -398,10 +393,17 @@ class _GreetingHeader extends StatelessWidget {
 /// a translucent date pill, big "Welcome Back!", a subtitle,
 /// and a medication icon in a translucent white rounded square.
 /// Large translucent circles decorate the flat purple background.
-/// Exactly the original size and content — nothing scrolls
-/// inside it; the compact Overview row sits below it instead.
+/// In front of (above) the Welcome Back content, the compact
+/// Overview row scrolls inside the same purple card (the hero
+/// is taller than the original because it holds the row too).
 class _WelcomeHeroCard extends StatelessWidget {
-  const _WelcomeHeroCard();
+  final List<Widget> compactStats;
+  final double compactStatCardWidth;
+
+  const _WelcomeHeroCard({
+    required this.compactStats,
+    required this.compactStatCardWidth,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -440,75 +442,86 @@ class _WelcomeHeroCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(22),
-            child: Row(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.calendar_today,
-                              size: 14,
-                              color: Colors.white,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              _heroDateLabel(),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'Welcome Back!',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Ready for a productive day?',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          fontSize: 15,
-                        ),
-                      ),
-                    ],
-                  ),
+                HorizontalCardRow(
+                  cardWidth: compactStatCardWidth,
+                  autoScroll: true,
+                  children: compactStats,
                 ),
-                const SizedBox(width: 12),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  padding: const EdgeInsets.all(14),
-                  child: const Icon(
-                    Icons.medication,
-                    color: Colors.white,
-                    size: 34,
-                  ),
+                const SizedBox(height: 18),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.22),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.calendar_today,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  _heroDateLabel(),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Welcome Back!',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Ready for a productive day?',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.92),
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      padding: const EdgeInsets.all(14),
+                      child: const Icon(
+                        Icons.medication,
+                        color: Colors.white,
+                        size: 34,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -521,11 +534,20 @@ class _WelcomeHeroCard extends StatelessWidget {
 
 String _heroDateLabel() {
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   final now = DateTime.now();
   return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
 }
-
