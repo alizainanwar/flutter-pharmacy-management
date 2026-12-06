@@ -15,8 +15,10 @@ import '../widgets/stat_card.dart';
 /// greeting header (avatar + Good Morning + real name + bell),
 /// the purple Welcome Back hero card holding the Welcome Back
 /// text and the compact Overview row side by side in one row,
-/// Quick Access cards, then the Overview row again and the
-/// Today's Sell / Purchase / Low Stock panels.
+/// Quick Access cards, then the Today's Sell / Purchase /
+/// Low Stock panels. The Overview lives only inside the hero
+/// card now — the separate Overview section below Quick Access
+/// was removed.
 /// All colors are FLAT solid — no gradients.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -90,10 +92,9 @@ class HomeScreen extends StatelessWidget {
         ),
       ];
 
-      // The same 6 stat cards in two sizes: full size for the
-      // Overview section below, compact for the small row that
-      // sits right under the Welcome Back hero card.
-      List<Widget> buildStats({required bool compact}) => <Widget>[
+      // The 6 stat cards, compact, for the small row inside
+      // the Welcome Back hero card.
+      List<Widget> buildStats() => <Widget>[
         StatCard(
           title: 'Medicines',
           value: '$total',
@@ -102,7 +103,7 @@ class HomeScreen extends StatelessWidget {
           subtitle: 'Total products',
           onTap: () => nav.select(1),
           index: 0,
-          compact: compact,
+          compact: true,
         ),
         StatCard(
           title: "Today's Sales",
@@ -111,7 +112,7 @@ class HomeScreen extends StatelessWidget {
           accent: AppTheme.cardBlue,
           subtitle: '${todayOut.length} sales today',
           index: 1,
-          compact: compact,
+          compact: true,
         ),
         StatCard(
           title: 'Sales Of Month',
@@ -120,7 +121,7 @@ class HomeScreen extends StatelessWidget {
           accent: AppTheme.cardLightGreen,
           subtitle: 'This month',
           index: 2,
-          compact: compact,
+          compact: true,
         ),
         StatCard(
           title: 'Stock Shortage',
@@ -130,7 +131,7 @@ class HomeScreen extends StatelessWidget {
           subtitle: 'Low stock items',
           onTap: () => nav.select(2),
           index: 3,
-          compact: compact,
+          compact: true,
         ),
         StatCard(
           title: 'Stock Value',
@@ -139,7 +140,7 @@ class HomeScreen extends StatelessWidget {
           accent: AppTheme.cardPurple,
           subtitle: 'At cost price',
           index: 4,
-          compact: compact,
+          compact: true,
         ),
         StatCard(
           title: "Today's Movements",
@@ -148,12 +149,11 @@ class HomeScreen extends StatelessWidget {
           accent: AppTheme.cardTeal,
           subtitle: 'Stock in + out today',
           index: 5,
-          compact: compact,
+          compact: true,
         ),
       ];
 
-      final stats = buildStats(compact: false);
-      final compactStats = buildStats(compact: true);
+      final compactStats = buildStats();
 
       final sellPanel = SectionPanel(
         title: "Today's Sell",
@@ -192,10 +192,9 @@ class HomeScreen extends StatelessWidget {
         builder: (context, constraints) {
           final width = constraints.maxWidth;
           // Quick Access is a plain 2-column grid, like it was
-          // before the horizontal-scroll change. The Overview
-          // rows stay horizontal and drift on their own; the
-          // compact row inside the hero uses narrower cards.
-          final statCardWidth = width >= 900 ? 240.0 : 170.0;
+          // before the horizontal-scroll change. The compact
+          // Overview row inside the hero stays horizontal and
+          // drifts on its own, using narrower cards.
           final compactStatCardWidth = width >= 900 ? 200.0 : 140.0;
           final panelsWide = width >= 700;
           return Column(
@@ -219,8 +218,10 @@ class HomeScreen extends StatelessWidget {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
+                        SliverGridDelegateWithFixedCrossAxisCount(
+                          // 3 cards per row on desktop, 2 on phones
+                          // so the cards never get too small.
+                          crossAxisCount: width >= 900 ? 3 : 2,
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 12,
                           // Tall enough for the icon row + title +
@@ -230,18 +231,6 @@ class HomeScreen extends StatelessWidget {
                         ),
                     itemCount: quickAccess.length,
                     itemBuilder: (context, index) => quickAccess[index],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              DashboardSection(
-                title: 'Overview',
-                color: AppTheme.pastel(AppTheme.primary),
-                children: [
-                  HorizontalCardRow(
-                    cardWidth: statCardWidth,
-                    autoScroll: true,
-                    children: stats,
                   ),
                 ],
               ),

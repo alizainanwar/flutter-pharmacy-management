@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/inventory_controller.dart';
+import '../controllers/nav_controller.dart';
 import '../theme/app_theme.dart';
 import 'app_sidebar.dart';
 
@@ -33,26 +34,30 @@ class AppShell extends StatelessWidget {
     if (wide) {
       return Scaffold(
         backgroundColor: AppTheme.background,
-        body: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(width: 250, child: AppSidebar()),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _TopBar(title: title, actions: actions),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(20),
-                      child: child,
+        body: Obx(() {
+          final nav = Get.find<NavController>();
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (nav.sidebarVisible.value)
+                const SizedBox(width: 250, child: AppSidebar()),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _TopBar(title: title, actions: actions),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(20),
+                        child: child,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        }),
       );
     }
     return Scaffold(
@@ -111,6 +116,8 @@ class _TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
+          const _SidebarToggleButton(),
+          const SizedBox(width: 10),
           Expanded(
             child: _TitleBlock(title: title, fontSize: 22),
           ),
@@ -122,6 +129,45 @@ class _TopBar extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Sidebar toggle in the top bar on wide screens: a clear
+/// circular pastel button with a sidebar icon. Tapping it
+/// hides the docked sidebar so the content takes the full
+/// width; tapping again brings it back. The icon flips with
+/// the state (menu_open = sidebar shown, menu = hidden).
+class _SidebarToggleButton extends StatelessWidget {
+  const _SidebarToggleButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = Get.find<NavController>();
+    return Obx(() {
+      final visible = nav.sidebarVisible.value;
+      return Material(
+        color: AppTheme.pastel(AppTheme.primary),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: nav.toggleSidebar,
+          customBorder: const CircleBorder(),
+          child: Tooltip(
+            message: visible ? 'Hide sidebar' : 'Show sidebar',
+            child: Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              child: Icon(
+                visible ? Icons.menu_open : Icons.menu,
+                size: 20,
+                color: AppTheme.primary,
+              ),
+            ),
+          ),
+        ),
+      );
+    });
   }
 }
 

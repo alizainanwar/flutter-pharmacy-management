@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 
+import 'package:flutter_pharmacy_management/controllers/nav_controller.dart';
 import 'package:flutter_pharmacy_management/models/invoice.dart';
 import 'package:flutter_pharmacy_management/models/product.dart';
 import 'package:flutter_pharmacy_management/models/stock_movement.dart';
@@ -266,5 +268,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(controller.offset, greaterThan(pausedOffset));
+  });
+
+  test('NavController sidebar toggle flips sidebarVisible', () {
+    Get.testMode = true;
+    final nav = NavController();
+    expect(nav.sidebarVisible.value, isTrue);
+    nav.toggleSidebar();
+    expect(nav.sidebarVisible.value, isFalse);
+    nav.toggleSidebar();
+    expect(nav.sidebarVisible.value, isTrue);
+    Get.reset();
   });
 }

@@ -36,6 +36,13 @@ class NavController extends GetxController {
 
   final selectedIndex = 0.obs;
 
+  /// Whether the docked sidebar is shown on wide screens.
+  /// The top bar toggle flips it; the content then takes the
+  /// full width. Defaults to shown.
+  final sidebarVisible = true.obs;
+
+  void toggleSidebar() => sidebarVisible.value = !sidebarVisible.value;
+
   String get title => labels[selectedIndex.value];
 
   void select(int index) {
