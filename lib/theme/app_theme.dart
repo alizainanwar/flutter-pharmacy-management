@@ -58,6 +58,17 @@ class AppTheme {
   static const primary = Color(0xFF7C3AED);
   static const primaryDark = Color(0xFF6D28D9);
 
+  // Dark auth palette — the owner's own login/signup direction
+  // (his "ui update"): deep teal night background, mint green +
+  // cyan accents, frosted dark glass card. Only the auth entry
+  // screens use these; the app itself stays light Teacher style.
+  static const authGreen = Color(0xFF00D6A0);
+  static const authCyan = Color(0xFF20C9E8);
+  static const authDark = Color(0xFF06151C);
+  static const authDarkMid = Color(0xFF102B32);
+  static const authCard = Color(0xFF183038);
+  static const authInkOnGradient = Color(0xFF06201D);
+
   // Colorful stat cards (FLAT solid backgrounds, white text + icons).
   static const cardGreen = Color(0xFF22C55E);
   static const cardBlue = Color(0xFF3B82F6);

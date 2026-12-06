@@ -354,7 +354,7 @@ void main() {
       width: 360,
       height: 800,
     );
-    expect(find.text('Pharmacy Management'), findsOneWidget);
+    expect(find.text('Welcome Back'), findsOneWidget);
   });
 
   testWidgets('AppButton with a long label in a narrow width has no overflow', (
