@@ -13,8 +13,8 @@ import '../widgets/stat_card.dart';
 
 /// Dashboard in the Teacher-app style the owner asked for:
 /// greeting header (avatar + Good Morning + real name + bell),
-/// the purple Welcome Back hero card holding the compact
-/// Overview row in front of the Welcome Back content, pastel
+/// the purple Welcome Back hero card holding the Welcome Back
+/// text and the compact Overview row side by side in one row,
 /// Quick Access cards, then the Overview row again and the
 /// Today's Sell / Purchase / Low Stock panels.
 /// All colors are FLAT solid — no gradients.
@@ -203,8 +203,9 @@ class HomeScreen extends StatelessWidget {
             children: [
               _GreetingHeader(name: displayName),
               const SizedBox(height: 16),
-              // The hero holds the compact Overview row inside
-              // itself, in front of the Welcome Back content.
+              // The hero holds one row: the Welcome Back text,
+              // then the compact Overview cards scrolling on
+              // the right, all inside the purple container.
               _WelcomeHeroCard(
                 compactStats: compactStats,
                 compactStatCardWidth: compactStatCardWidth,
@@ -393,9 +394,10 @@ class _GreetingHeader extends StatelessWidget {
 /// a translucent date pill, big "Welcome Back!", a subtitle,
 /// and a medication icon in a translucent white rounded square.
 /// Large translucent circles decorate the flat purple background.
-/// In front of (above) the Welcome Back content, the compact
-/// Overview row scrolls inside the same purple card (the hero
-/// is taller than the original because it holds the row too).
+/// One row inside the purple card: the Welcome Back text on
+/// the left, the compact Overview row scrolling on the right
+/// in the empty purple space. The medication icon is dropped
+/// — the Overview occupies that space now.
 class _WelcomeHeroCard extends StatelessWidget {
   final List<Widget> compactStats;
   final double compactStatCardWidth;
@@ -442,86 +444,73 @@ class _WelcomeHeroCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                HorizontalCardRow(
-                  cardWidth: compactStatCardWidth,
-                  autoScroll: true,
-                  children: compactStats,
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.22),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.calendar_today,
-                                  size: 14,
-                                  color: Colors.white,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  _heroDateLabel(),
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Welcome Back!',
-                            style: TextStyle(
+                Expanded(
+                  flex: 1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.calendar_today,
+                              size: 14,
                               color: Colors.white,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.5,
                             ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Ready for a productive day?',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.92),
-                              fontSize: 15,
+                            const SizedBox(width: 6),
+                            Text(
+                              _heroDateLabel(),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(18),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Welcome Back!',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                        ),
                       ),
-                      padding: const EdgeInsets.all(14),
-                      child: const Icon(
-                        Icons.medication,
-                        color: Colors.white,
-                        size: 34,
+                      const SizedBox(height: 6),
+                      Text(
+                        'Ready for a productive day?',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          fontSize: 15,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  flex: 2,
+                  child: HorizontalCardRow(
+                    cardWidth: compactStatCardWidth,
+                    autoScroll: true,
+                    children: compactStats,
+                  ),
                 ),
               ],
             ),
