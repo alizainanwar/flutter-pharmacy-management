@@ -330,6 +330,66 @@ class InventoryController extends GetxController {
     }
   }
 
+  /// Update an existing stock-in entry — a wrong quantity,
+  /// cost, supplier, batch number, expiry date or pack size
+  /// can be corrected after the fact. Only the movement row
+  /// is written; stock on hand is derived from movements, so
+  /// refreshAll() recomputes the displayed stock (and the
+  /// stored stock_quantity is never written by hand). Staff
+  /// are blocked, like every other write. Transfer/out
+  /// movements are refused here: their quantities feed
+  /// invoices and sales totals, so the pencil only ever
+  /// appears on stock-in rows.
+  Future<bool> updateMovement(
+    StockMovement movement, {
+    required int quantity,
+    double cost = 0,
+    String supplier = '',
+    String batchNo = '',
+    DateTime? expiryDate,
+    String packSize = '',
+  }) async {
+    final client = _service.client;
+    if (client == null || movement.type != 'in') return false;
+    if (staffWriteBlocked) return false;
+    if (quantity <= 0 || cost < 0) return false;
+    final row = {
+      'quantity': quantity,
+      'price': cost,
+      'source': supplier.trim(),
+      'batch_no': batchNo.trim(),
+      'expiry_date': expiryDate == null
+          ? null
+          : '${expiryDate.year}-${expiryDate.month.toString().padLeft(2, '0')}-${expiryDate.day.toString().padLeft(2, '0')}',
+      'pack_size': packSize.trim(),
+    };
+    try {
+      await client
+          .from('stock_movements')
+          .update(row)
+          .eq('id', movement.id);
+      await refreshAll();
+      return true;
+    } catch (_) {
+      // The batch_no / expiry_date / pack_size columns are new —
+      // if the database does not have them yet, retry without
+      // them instead of failing the whole update.
+      try {
+        row.remove('batch_no');
+        row.remove('expiry_date');
+        row.remove('pack_size');
+        await client
+            .from('stock_movements')
+            .update(row)
+            .eq('id', movement.id);
+        await refreshAll();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+  }
+
   /// Sell stock. `price` is the price actually charged — the seller
   /// may raise or lower it from the product's sell price at sale
   /// time, and the adjusted value is what gets recorded.

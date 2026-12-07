@@ -406,13 +406,13 @@ void main() {
   group('role gating', () {
     test('staff cannot open Transfers, Invoices, Reports, Approvals', () {
       auth.role.value = 'staff';
-      expect(nav.canOpen(7), isFalse);
-      expect(nav.canOpen(8), isFalse);
       expect(nav.canOpen(6), isFalse);
-      expect(nav.canOpen(9), isFalse);
-      nav.select(7);
-      expect(nav.selectedIndex.value, 0);
+      expect(nav.canOpen(7), isFalse);
+      expect(nav.canOpen(5), isFalse);
+      expect(nav.canOpen(8), isFalse);
       nav.select(6);
+      expect(nav.selectedIndex.value, 0);
+      nav.select(5);
       expect(nav.selectedIndex.value, 0);
       nav.select(1);
       expect(nav.selectedIndex.value, 1);
@@ -420,25 +420,25 @@ void main() {
 
     test('manager can open Transfers but not Approvals', () {
       auth.role.value = 'manager';
-      expect(nav.canOpen(7), isTrue);
-      expect(nav.canOpen(9), isFalse);
-      nav.select(7);
-      expect(nav.selectedIndex.value, 7);
-      nav.select(9);
+      expect(nav.canOpen(6), isTrue);
+      expect(nav.canOpen(8), isFalse);
+      nav.select(6);
+      expect(nav.selectedIndex.value, 6);
+      nav.select(8);
       expect(nav.selectedIndex.value, 0);
     });
 
     test('admin can open everything', () {
       auth.role.value = 'admin';
-      expect(nav.canOpen(9), isTrue);
-      nav.select(9);
-      expect(nav.selectedIndex.value, 9);
+      expect(nav.canOpen(8), isTrue);
+      nav.select(8);
+      expect(nav.selectedIndex.value, 8);
     });
 
     test('goBack skips restricted sections for staff', () {
       auth.role.value = 'manager';
-      nav.select(7); // Transfers, history [0]
-      nav.select(1); // Products, history [0, 7]
+      nav.select(6); // Transfers, history [0]
+      nav.select(1); // Medicines, history [0, 6]
       auth.role.value = 'staff';
       expect(nav.goBack(), isTrue);
       expect(nav.selectedIndex.value, 0);

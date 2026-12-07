@@ -79,7 +79,9 @@ class HomeScreen extends StatelessWidget {
             subtitle: 'New stock arrivals',
             icon: Icons.inventory_2,
             accent: AppTheme.cardTeal,
-            onTap: () => nav.select(2),
+            // There is one Medicines list now — picking a
+            // product there opens its detail with Add Stock.
+            onTap: () => nav.select(1),
           ),
         if (!isStaff)
           QuickAccessCard(
@@ -87,21 +89,21 @@ class HomeScreen extends StatelessWidget {
             subtitle: 'Send stock to a shop',
             icon: Icons.swap_horiz,
             accent: AppTheme.cardBlue,
-            onTap: () => nav.select(7),
+            onTap: () => nav.select(6),
           ),
         QuickAccessCard(
           title: 'Shops',
           subtitle: 'Your stores',
           icon: Icons.store,
           accent: AppTheme.cardOrange,
-          onTap: () => nav.select(5),
+          onTap: () => nav.select(4),
         ),
         QuickAccessCard(
           title: 'Sales',
           subtitle: "Today's sales",
           icon: Icons.receipt_long,
           accent: AppTheme.cardPink,
-          onTap: () => nav.select(3),
+          onTap: () => nav.select(2),
         ),
         if (!isStaff)
           QuickAccessCard(
@@ -109,7 +111,7 @@ class HomeScreen extends StatelessWidget {
             subtitle: 'Stats & insights',
             icon: Icons.bar_chart,
             accent: AppTheme.cardGreen,
-            onTap: () => nav.select(6),
+            onTap: () => nav.select(5),
           ),
       ];
 
@@ -150,7 +152,7 @@ class HomeScreen extends StatelessWidget {
           icon: Icons.warning_amber_rounded,
           accent: AppTheme.cardOrange,
           subtitle: 'Low stock items',
-          onTap: () => nav.select(2),
+          onTap: () => nav.select(1),
           index: 3,
           compact: true,
         ),

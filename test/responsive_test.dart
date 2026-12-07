@@ -22,7 +22,6 @@ import 'package:flutter_pharmacy_management/screens/login_screen.dart';
 import 'package:flutter_pharmacy_management/screens/product_detail_screen.dart';
 import 'package:flutter_pharmacy_management/screens/products_screen.dart';
 import 'package:flutter_pharmacy_management/screens/sales_screen.dart';
-import 'package:flutter_pharmacy_management/screens/stock_screen.dart';
 import 'package:flutter_pharmacy_management/screens/thermal_receipt_screen.dart';
 import 'package:flutter_pharmacy_management/screens/transfer_screen.dart';
 import 'package:flutter_pharmacy_management/services/supabase_service.dart';
@@ -292,11 +291,11 @@ void main() {
     expect(find.text("Today's Sales"), findsOneWidget);
   });
 
-  testWidgets('Stock list at 360px has no overflow', (tester) async {
+  testWidgets('Medicines list at 360px has no overflow', (tester) async {
     seedStore();
     await pumpAt(
       tester,
-      inScroll(const StockScreen()),
+      inScroll(const ProductsScreen()),
       width: 360,
       height: 800,
     );

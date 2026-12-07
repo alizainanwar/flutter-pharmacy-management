@@ -55,15 +55,15 @@ void main() {
   test('selecting Transfers reloads the shop list', () {
     // 1 load from onInit at registration.
     expect(shops.loadCount, 1);
-    nav.select(7);
-    expect(nav.selectedIndex.value, 7);
+    nav.select(6);
+    expect(nav.selectedIndex.value, 6);
     expect(shops.loadCount, 2);
   });
 
   test('selecting Shops reloads the shop list', () {
     expect(shops.loadCount, 1);
-    nav.select(5);
-    expect(nav.selectedIndex.value, 5);
+    nav.select(4);
+    expect(nav.selectedIndex.value, 4);
     expect(shops.loadCount, 2);
   });
 

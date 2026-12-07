@@ -14,7 +14,6 @@ import 'purchases_screen.dart';
 import 'reports_screen.dart';
 import 'sales_screen.dart';
 import 'shops_screen.dart';
-import 'stock_screen.dart';
 import 'transfer_screen.dart';
 
 /// Main screen: the sidebar shell with a content switcher.
@@ -33,20 +32,18 @@ class MainScreen extends StatelessWidget {
       case 1:
         return const ProductsScreen();
       case 2:
-        return const StockScreen();
-      case 3:
         return const SalesScreen();
-      case 4:
+      case 3:
         return const PurchasesScreen();
-      case 5:
+      case 4:
         return const ShopsScreen();
-      case 6:
+      case 5:
         return const ReportsScreen();
-      case 7:
+      case 6:
         return const TransferScreen();
-      case 8:
+      case 7:
         return const InvoicesScreen();
-      case 9:
+      case 8:
         // Approvals is admin-only; anyone else gets the dashboard.
         return isAdmin
             ? const AdminApprovalsScreen()
@@ -67,12 +64,12 @@ class MainScreen extends StatelessWidget {
       final isStaff = auth.isStaff;
       final canGoBack = nav.canGoBack;
       // The top-bar Add button opens the add screen for the
-      // section in view: a product on Dashboard/Products, a
+      // section in view: a product on Dashboard/Medicines, a
       // shop on Shops. Other sections have their own add
       // entry points (or none). Staff never see it — they can
       // only view.
       final showAdd =
-          !isStaff && (index == 0 || index == 1 || index == 5);
+          !isStaff && (index == 0 || index == 1 || index == 4);
       // Android back: go to the previous section while there is
       // one; only on Dashboard (history empty) may the app close
       // as normal. Pushed sub-screens (Product Detail, Add
@@ -88,9 +85,9 @@ class MainScreen extends StatelessWidget {
           actions: showAdd
               ? [
                   AddNewButton(
-                    label: index == 5 ? 'Add Shop' : 'Add New',
+                    label: index == 4 ? 'Add Shop' : 'Add New',
                     onPressed: () => Get.to(
-                      () => index == 5
+                      () => index == 4
                           ? AddShopScreen()
                           : AddProductScreen(),
                     ),

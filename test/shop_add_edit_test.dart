@@ -91,7 +91,7 @@ void main() {
       // Dashboard first: the top bar says "Add New", no Add Shop.
       expect(find.text('Add New'), findsOneWidget);
       expect(find.text('Add Shop'), findsNothing);
-      nav.select(5); // Shops
+      nav.select(4); // Shops
       await step(tester);
       // The in-screen "Add a shop" button is there too, but the
       // top-bar button is the always-visible one: exact label.
@@ -108,7 +108,7 @@ void main() {
     'Products section keeps the "Add New" top-bar button',
     (tester) async {
       await pumpWide(tester);
-      nav.select(1); // Products
+      nav.select(1); // Medicines
       await step(tester);
       expect(find.text('Add New'), findsOneWidget);
       expect(find.text('Add Shop'), findsNothing);
@@ -120,7 +120,7 @@ void main() {
     (tester) async {
       shops.shops.assignAll([aliShop]);
       await pumpWide(tester);
-      nav.select(5); // Shops
+      nav.select(4); // Shops
       await step(tester);
       expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
       await tester.tap(find.byIcon(Icons.edit_outlined));

@@ -125,8 +125,7 @@ class ProductTile extends StatelessWidget {
             ),
           ),
           // The pencil only shows when an edit action is given —
-          // staff see no edit button at all, and the Stock list
-          // (which passes none) shows a plain tile.
+          // staff see no edit button at all.
           if (onEdit != null) ...[
             IconButton(
               onPressed: onEdit,

@@ -9,6 +9,7 @@ import '../widgets/app_button.dart';
 import '../widgets/movement_tile.dart';
 import 'add_stock_screen.dart';
 import 'edit_product_screen.dart';
+import 'edit_stock_screen.dart';
 
 /// Product details, stock on hand and its full stock history,
 /// in the Teacher-app style: a white card with an icon header
@@ -196,7 +197,20 @@ class ProductDetailScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: history.length,
                       itemBuilder: (context, index) {
-                        return MovementTile(movement: history[index]);
+                        final movement = history[index];
+                        // Only stock-in rows can be edited, and
+                        // never by staff. Transfer/out rows feed
+                        // invoices and sales totals, so their
+                        // quantities must stay as recorded.
+                        return MovementTile(
+                          movement: movement,
+                          onEdit: isStaff || movement.type != 'in'
+                              ? null
+                              : () => Get.to(
+                                  () =>
+                                      EditStockScreen(movement: movement),
+                                ),
+                        );
                       },
                     ),
             ),

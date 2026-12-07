@@ -17,9 +17,9 @@ class AppSidebar extends StatelessWidget {
   /// that belong to it. Transfers and Invoices sit under BUSINESS;
   /// Approvals has its own ADMIN group and only shows for the admin.
   static const _groups = <({String title, List<int> items})>[
-    (title: 'MAIN', items: [0, 1, 2]),
-    (title: 'BUSINESS', items: [3, 4, 5, 7, 8]),
-    (title: 'INSIGHTS', items: [6]),
+    (title: 'MAIN', items: [0, 1]),
+    (title: 'BUSINESS', items: [2, 3, 4, 6, 7]),
+    (title: 'INSIGHTS', items: [5]),
   ];
 
   static const _adminGroup = (

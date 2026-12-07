@@ -4,14 +4,15 @@ import 'package:get/get.dart';
 import 'auth_controller.dart';
 import 'shop_controller.dart';
 
-/// Which main section the sidebar shows: Dashboard, Products,
-/// Stock, Sales, Purchases, Shops, Reports, Transfers, Invoices
-/// or Approvals (admin only).
+/// Which main section the sidebar shows: Dashboard, Medicines,
+/// Sales, Purchases, Shops, Reports, Transfers, Invoices
+/// or Approvals (admin only). Products and Stock used to be
+/// two screens, but they showed the same list — now there is
+/// just one Medicines screen.
 class NavController extends GetxController {
   static const labels = [
     'Dashboard',
-    'Products',
-    'Stock',
+    'Medicines',
     'Sales',
     'Purchases',
     'Shops',
@@ -24,7 +25,6 @@ class NavController extends GetxController {
   static const icons = [
     Icons.dashboard,
     Icons.medication,
-    Icons.inventory_2,
     Icons.point_of_sale,
     Icons.shopping_cart,
     Icons.store,
@@ -35,14 +35,14 @@ class NavController extends GetxController {
   ];
 
   /// Index of Approvals — only the admin ever sees it.
-  static const approvalsIndex = 9;
+  static const approvalsIndex = 8;
 
   /// Sections a staff user may never open: Reports, Transfers,
   /// Invoices and Approvals. Staff only view products and stock
-  /// (Dashboard, Products, Stock, Sales history, Purchases,
+  /// (Dashboard, Medicines, Sales history, Purchases,
   /// Shops list). Manager and admin see everything except
   /// Approvals, which stays admin-only.
-  static const staffRestrictedIndices = {6, 7, 8, 9};
+  static const staffRestrictedIndices = {5, 6, 7, 8};
 
   /// True when the current user is staff and [index] is one of
   /// the sections staff may not open.
@@ -119,7 +119,7 @@ class NavController extends GetxController {
   /// every visit so a shop added after app start shows up
   /// instead of the stale list loaded once in onInit.
   void _maybeReloadShops(int index) {
-    if (index == 5 || index == 7) {
+    if (index == 4 || index == 6) {
       if (Get.isRegistered<ShopController>()) {
         Get.find<ShopController>().loadShops();
       }
