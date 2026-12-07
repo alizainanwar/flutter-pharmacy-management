@@ -22,7 +22,13 @@ import 'transfer_screen.dart';
 class MainScreen extends StatelessWidget {
   const MainScreen({super.key});
 
-  Widget _content(int index, bool isAdmin) {
+  Widget _content(int index, bool isAdmin, bool isStaff) {
+    // Staff can never land on a restricted section — even if
+    // the nav history or a stale link asks for one, they get
+    // the dashboard instead.
+    if (isStaff && NavController.staffRestrictedIndices.contains(index)) {
+      return const HomeScreen();
+    }
     switch (index) {
       case 1:
         return const ProductsScreen();
@@ -58,12 +64,15 @@ class MainScreen extends StatelessWidget {
     return Obx(() {
       final index = nav.selectedIndex.value;
       final isAdmin = auth.isAdmin;
+      final isStaff = auth.isStaff;
       final canGoBack = nav.canGoBack;
       // The top-bar Add button opens the add screen for the
       // section in view: a product on Dashboard/Products, a
       // shop on Shops. Other sections have their own add
-      // entry points (or none).
-      final showAdd = index == 0 || index == 1 || index == 5;
+      // entry points (or none). Staff never see it — they can
+      // only view.
+      final showAdd =
+          !isStaff && (index == 0 || index == 1 || index == 5);
       // Android back: go to the previous section while there is
       // one; only on Dashboard (history empty) may the app close
       // as normal. Pushed sub-screens (Product Detail, Add
@@ -88,7 +97,7 @@ class MainScreen extends StatelessWidget {
                   ),
                 ]
               : null,
-          child: _content(index, isAdmin),
+          child: _content(index, isAdmin, isStaff),
         ),
       );
     });

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/invoice.dart';
 import '../theme/app_theme.dart';
+import 'status_pill.dart';
 
 String _dateLabel(DateTime? date) {
   if (date == null) return '';
@@ -82,11 +83,11 @@ class InvoiceTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: Text(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
                     'Rs ${invoice.total.toStringAsFixed(0)}',
                     maxLines: 1,
                     style: const TextStyle(
@@ -95,7 +96,9 @@ class InvoiceTile extends StatelessWidget {
                       fontSize: 15,
                     ),
                   ),
-                ),
+                  const SizedBox(height: 4),
+                  StatusPill(paid: !invoice.isPendingPayment),
+                ],
               ),
             ],
           ),

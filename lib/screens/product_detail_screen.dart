@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../controllers/auth_controller.dart';
 import '../controllers/inventory_controller.dart';
 import '../models/product.dart';
 import '../theme/app_theme.dart';
@@ -8,7 +9,6 @@ import '../widgets/app_button.dart';
 import '../widgets/movement_tile.dart';
 import 'add_stock_screen.dart';
 import 'edit_product_screen.dart';
-import 'sell_screen.dart';
 
 /// Product details, stock on hand and its full stock history,
 /// in the Teacher-app style: a white card with an icon header
@@ -22,10 +22,12 @@ class ProductDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inventory = Get.find<InventoryController>();
+    final auth = Get.find<AuthController>();
     return Obx(() {
       // Read the observables first, then pass plain values down.
       final allProducts = inventory.products.toList();
       final allMovements = inventory.movements.toList();
+      final isStaff = auth.isStaff;
       final current =
           allProducts.firstWhereOrNull((p) => p.id == product.id) ?? product;
       final history = allMovements
@@ -42,14 +44,17 @@ class ProductDetailScreen extends StatelessWidget {
             current.name,
             overflow: TextOverflow.ellipsis,
           ),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Edit product',
-              onPressed: () =>
-                  Get.to(() => EditProductScreen(product: current)),
-            ),
-          ],
+          // Staff only view — no edit pencil for them.
+          actions: isStaff
+              ? null
+              : [
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined),
+                    tooltip: 'Edit product',
+                    onPressed: () =>
+                        Get.to(() => EditProductScreen(product: current)),
+                  ),
+                ],
         ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,31 +139,24 @@ class ProductDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: AppButton(
-                      label: 'Add Stock',
-                      icon: Icons.add_circle_outline,
-                      onPressed: () =>
-                          Get.to(() => AddStockScreen(product: current)),
+            // No open sell any more — the owner only transfers
+            // stock to shops. Staff see no Add Stock button.
+            if (!isStaff)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: AppButton(
+                        label: 'Add Stock',
+                        icon: Icons.add_circle_outline,
+                        onPressed: () =>
+                            Get.to(() => AddStockScreen(product: current)),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: AppButton(
-                      label: 'Sell',
-                      icon: Icons.point_of_sale,
-                      secondary: true,
-                      onPressed: () =>
-                          Get.to(() => SellScreen(product: current)),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
             const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),

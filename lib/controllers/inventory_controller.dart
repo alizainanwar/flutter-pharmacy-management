@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../models/product.dart';
 import '../models/stock_movement.dart';
 import '../services/supabase_service.dart';
+import 'auth_controller.dart';
 
 /// Stock on hand for one product, derived from its movements:
 /// 'in' adds, 'out' and 'transfer' take stock out of the store.
@@ -188,6 +189,11 @@ class InventoryController extends GetxController {
     );
   }
 
+  /// Staff may only VIEW products and stock — every write below
+  /// refuses for them, as defence in depth for the UI hiding
+  /// the add/edit entry points from staff.
+  bool get staffWriteBlocked => AuthController.currentIsStaff;
+
   /// Add a product. Only real `products` columns are inserted
   /// (no supplier column — a supplier is recorded on stock-in).
   /// When opening stock is given, it is recorded as a stock-in
@@ -204,6 +210,7 @@ class InventoryController extends GetxController {
   }) async {
     final client = _service.client;
     if (client == null || name.trim().isEmpty) return false;
+    if (staffWriteBlocked) return false;
     try {
       final row = await client
           .from('products')
@@ -250,6 +257,7 @@ class InventoryController extends GetxController {
   }) async {
     final client = _service.client;
     if (client == null || name.trim().isEmpty) return false;
+    if (staffWriteBlocked) return false;
     try {
       await client
           .from('products')
@@ -270,7 +278,9 @@ class InventoryController extends GetxController {
     }
   }
 
-  /// Record new stock arriving from a supplier.
+  /// Record new stock arriving from a supplier. Every entry
+  /// also records the medicine's serial/batch number, expiry
+  /// date (when it has one) and pack size on the movement.
   Future<bool> addStockIn({
     required String productId,
     required int quantity,
@@ -278,29 +288,54 @@ class InventoryController extends GetxController {
     String supplier = '',
     DateTime? date,
     String note = '',
+    String batchNo = '',
+    DateTime? expiryDate,
+    String packSize = '',
   }) async {
     final client = _service.client;
     if (client == null || quantity <= 0) return false;
+    if (staffWriteBlocked) return false;
+    final movement = {
+      'product_id': productId,
+      'movement_type': 'in',
+      'quantity': quantity,
+      'price': cost,
+      'source': supplier.trim(),
+      'reference': note.trim(),
+      'created_at': (date ?? DateTime.now()).toIso8601String(),
+      'batch_no': batchNo.trim(),
+      'expiry_date': expiryDate == null
+          ? null
+          : '${expiryDate.year}-${expiryDate.month.toString().padLeft(2, '0')}-${expiryDate.day.toString().padLeft(2, '0')}',
+      'pack_size': packSize.trim(),
+    };
     try {
-      await client.from('stock_movements').insert({
-        'product_id': productId,
-        'movement_type': 'in',
-        'quantity': quantity,
-        'price': cost,
-        'source': supplier.trim(),
-        'reference': note.trim(),
-        'created_at': (date ?? DateTime.now()).toIso8601String(),
-      });
+      await client.from('stock_movements').insert(movement);
       await refreshAll();
       return true;
     } catch (_) {
-      return false;
+      // The batch_no / expiry_date / pack_size columns are new —
+      // if the database does not have them yet, retry without
+      // them instead of failing the whole stock-in.
+      try {
+        movement.remove('batch_no');
+        movement.remove('expiry_date');
+        movement.remove('pack_size');
+        await client.from('stock_movements').insert(movement);
+        await refreshAll();
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
   }
 
   /// Sell stock. `price` is the price actually charged — the seller
   /// may raise or lower it from the product's sell price at sale
   /// time, and the adjusted value is what gets recorded.
+  /// Kept for past sale records: the open-sell UI is gone (the
+  /// owner only transfers stock to shops now), but the history
+  /// of earlier sales still lives in the movements table.
   Future<bool> sellProduct({
     required Product product,
     required int quantity,
@@ -311,6 +346,7 @@ class InventoryController extends GetxController {
   }) async {
     final client = _service.client;
     if (client == null) return false;
+    if (staffWriteBlocked) return false;
     if (quantity <= 0 || quantity > onHandFor(product) || price <= 0) {
       return false;
     }

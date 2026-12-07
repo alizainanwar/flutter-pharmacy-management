@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/invoice.dart';
 import '../models/product.dart';
 import '../models/shop.dart';
 import '../services/supabase_service.dart';
+import 'auth_controller.dart';
 import 'inventory_controller.dart';
 
 /// Invoice number for a transfer: INV-<date>-<sequence>, e.g.
@@ -23,6 +25,15 @@ double transferLinesTotal(List<({double price, int quantity})> lines) {
     total += line.price * line.quantity;
   }
   return total;
+}
+
+/// Discount in rupees, clamped to 0..subtotal: never negative,
+/// never more than the subtotal itself, so the total after
+/// discount can never go below zero.
+double applyDiscountRs(double subtotal, double discount) {
+  if (discount <= 0) return 0;
+  if (discount >= subtotal) return subtotal;
+  return discount;
 }
 
 /// One product line on the transfer form. The price starts at the
@@ -82,6 +93,24 @@ class TransferController extends GetxController {
     return total;
   }
 
+  /// Discount typed on the transfer form, in rupees — a fixed
+  /// amount, never a percentage — clamped to 0..formTotal.
+  final discountController = TextEditingController();
+
+  double get discountAmount {
+    _bump.value;
+    final typed =
+        double.tryParse(discountController.text.trim()) ?? 0;
+    return applyDiscountRs(formTotal, typed);
+  }
+
+  /// What the shop actually owes: subtotal minus discount.
+  double get discountedTotal => formTotal - discountAmount;
+
+  /// Staff may not create transfers — defence in depth for the
+  /// UI hiding the Transfer entry points from them.
+  bool get staffWriteBlocked => AuthController.currentIsStaff;
+
   @override
   void onInit() {
     super.onInit();
@@ -94,6 +123,7 @@ class TransferController extends GetxController {
     for (final line in lines) {
       line.dispose();
     }
+    discountController.dispose();
     super.onClose();
   }
 
@@ -112,6 +142,7 @@ class TransferController extends GetxController {
     }
     lines.clear();
     selectedShopId.value = null;
+    discountController.clear();
     _formVersion.value++;
     addLine();
     bump();
@@ -161,8 +192,33 @@ class TransferController extends GetxController {
     }
   }
 
+  /// Mark an invoice Paid once the shop's money has arrived.
+  /// Admin only in the UI; staff are refused here too. Returns
+  /// false without a connection or when the update fails.
+  Future<bool> markPaid(String invoiceId) async {
+    final client = _service.client;
+    if (client == null) return false;
+    if (AuthController.currentIsStaff) {
+      errorMessage.value = 'Staff cannot change payment status.';
+      return false;
+    }
+    try {
+      await client
+          .from('invoices')
+          .update({'payment_status': 'paid'})
+          .eq('id', invoiceId);
+      await loadInvoices();
+      return true;
+    } catch (_) {
+      errorMessage.value = 'Could not mark the invoice paid. Try again.';
+      return false;
+    }
+  }
+
   /// Create a transfer + invoice. Returns the invoice on success,
-  /// null on failure (see [errorMessage]).
+  /// null on failure (see [errorMessage]). The invoice total is
+  /// the DISCOUNTED total: subtotal minus the Rs discount typed
+  /// on the form, and the payment status starts as 'pending'.
   Future<Invoice?> createTransfer({
     required Shop shop,
     required List<Product> products,
@@ -174,6 +230,10 @@ class TransferController extends GetxController {
     errorMessage.value = null;
     if (client == null) {
       errorMessage.value = 'Supabase is not connected yet.';
+      return null;
+    }
+    if (AuthController.currentIsStaff) {
+      errorMessage.value = 'Staff cannot create transfers.';
       return null;
     }
     final byId = {for (final p in products) p.id: p};
@@ -196,23 +256,21 @@ class TransferController extends GetxController {
           'Pick a product, a quantity and a price for at least one line.';
       return null;
     }
-    final total = transferLinesTotal(
+    final subtotal = transferLinesTotal(
       valid.map((l) => (price: l.price, quantity: l.quantity)).toList(),
     );
+    final discount = discountAmount;
+    final total = subtotal - discount;
     final invoiceNumber = buildInvoiceNumber(DateTime.now(), invoices.length);
     try {
-      final row = await client
-          .from('invoices')
-          .insert({
-            'invoice_number': invoiceNumber,
-            'shop_id': shop.id,
-            'total': total,
-            'sold_by': soldBy,
-            'created_at': DateTime.now().toIso8601String(),
-          })
-          .select('id')
-          .single();
-      final invoiceId = row['id'].toString();
+      final invoiceId = await _insertInvoice(
+        client,
+        invoiceNumber: invoiceNumber,
+        shopId: shop.id,
+        total: total,
+        discountRs: discount,
+        soldBy: soldBy,
+      );
       for (final line in valid) {
         await client.from('invoice_items').insert({
           'invoice_id': invoiceId,
@@ -244,10 +302,55 @@ class TransferController extends GetxController {
         total: total,
         soldBy: soldBy,
         createdAt: DateTime.now(),
+        paymentStatus: 'pending',
+        discountRs: discount,
       );
     } catch (_) {
       errorMessage.value = 'Could not save the transfer. Try again.';
       return null;
+    }
+  }
+
+  /// Insert the invoice row. The payment_status and discount_rs
+  /// columns are new — if the database does not have them yet,
+  /// fall back to the old column set instead of failing the
+  /// whole transfer (the model still reads both with defaults).
+  Future<String> _insertInvoice(
+    SupabaseClient client, {
+    required String invoiceNumber,
+    required String shopId,
+    required double total,
+    required double discountRs,
+    required String soldBy,
+  }) async {
+    try {
+      final row = await client
+          .from('invoices')
+          .insert({
+            'invoice_number': invoiceNumber,
+            'shop_id': shopId,
+            'total': total,
+            'discount_rs': discountRs,
+            'payment_status': 'pending',
+            'sold_by': soldBy,
+            'created_at': DateTime.now().toIso8601String(),
+          })
+          .select('id')
+          .single();
+      return row['id'].toString();
+    } catch (_) {
+      final row = await client
+          .from('invoices')
+          .insert({
+            'invoice_number': invoiceNumber,
+            'shop_id': shopId,
+            'total': total,
+            'sold_by': soldBy,
+            'created_at': DateTime.now().toIso8601String(),
+          })
+          .select('id')
+          .single();
+      return row['id'].toString();
     }
   }
 }

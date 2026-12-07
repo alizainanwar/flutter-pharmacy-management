@@ -2,11 +2,17 @@ import 'package:get/get.dart';
 
 import '../models/shop.dart';
 import '../services/supabase_service.dart';
+import 'auth_controller.dart';
 
 /// Shops that receive stock from the central store, loaded from Supabase.
 /// A missing table or connection just leaves the list empty.
 class ShopController extends GetxController {
   final _service = Get.find<SupabaseService>();
+
+  /// Staff may only VIEW shops — adding or editing one is
+  /// refused here, as defence in depth for the UI hiding
+  /// the add/edit entry points from staff.
+  bool get staffWriteBlocked => AuthController.currentIsStaff;
 
   final shops = <Shop>[].obs;
   final isLoading = false.obs;
@@ -61,6 +67,7 @@ class ShopController extends GetxController {
   }) async {
     final client = _service.client;
     if (client == null || name.trim().isEmpty) return false;
+    if (staffWriteBlocked) return false;
     try {
       await client.from('shops').insert({
         'name': name.trim(),
@@ -84,6 +91,7 @@ class ShopController extends GetxController {
   }) async {
     final client = _service.client;
     if (client == null || name.trim().isEmpty) return false;
+    if (staffWriteBlocked) return false;
     try {
       await client
           .from('shops')

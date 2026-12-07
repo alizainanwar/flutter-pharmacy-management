@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../controllers/auth_controller.dart';
 import '../controllers/shop_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
@@ -21,11 +22,19 @@ class ShopsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shops = Get.find<ShopController>();
+    final auth = Get.find<AuthController>();
     return Obx(() {
       final items = shops.filteredShops;
       final hasShops = shops.shops.isNotEmpty;
       final loading = shops.isLoading.value;
       final query = shops.searchQuery.value.trim();
+      // Staff only view shops — no add or edit entry points.
+      final isStaff = auth.isStaff;
+      final addShopButton = AppButton(
+        label: 'Add a shop',
+        icon: Icons.add,
+        onPressed: () => Get.to(() => AddShopScreen()),
+      );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -52,11 +61,7 @@ class ShopsScreen extends StatelessWidget {
                     accent: AppTheme.cardOrange,
                   ),
                   const SizedBox(height: 16),
-                  AppButton(
-                    label: 'Add a shop',
-                    icon: Icons.add,
-                    onPressed: () => Get.to(() => AddShopScreen()),
-                  ),
+                  if (!isStaff) addShopButton,
                 ],
               ),
             )
@@ -73,11 +78,7 @@ class ShopsScreen extends StatelessWidget {
                     accent: AppTheme.cardOrange,
                   ),
                   const SizedBox(height: 16),
-                  AppButton(
-                    label: 'Add a shop',
-                    icon: Icons.add,
-                    onPressed: () => Get.to(() => AddShopScreen()),
-                  ),
+                  if (!isStaff) addShopButton,
                 ],
               ),
             )
@@ -85,12 +86,8 @@ class ShopsScreen extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppButton(
-                  label: 'Add a shop',
-                  icon: Icons.add,
-                  onPressed: () => Get.to(() => AddShopScreen()),
-                ),
-                const SizedBox(height: 16),
+                if (!isStaff) addShopButton,
+                if (!isStaff) const SizedBox(height: 16),
                 ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -155,16 +152,19 @@ class ShopsScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          IconButton(
-                            onPressed: () =>
-                                Get.to(() => EditShopScreen(shop: shop)),
-                            tooltip: 'Edit shop',
-                            icon: const Icon(
-                              Icons.edit_outlined,
-                              color: AppTheme.primary,
-                              size: 22,
+                          // Staff only view — no edit pencil for them.
+                          if (!isStaff)
+                            IconButton(
+                              onPressed: () => Get.to(
+                                () => EditShopScreen(shop: shop),
+                              ),
+                              tooltip: 'Edit shop',
+                              icon: const Icon(
+                                Icons.edit_outlined,
+                                color: AppTheme.primary,
+                                size: 22,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     );

@@ -22,8 +22,8 @@ import 'package:flutter_pharmacy_management/screens/login_screen.dart';
 import 'package:flutter_pharmacy_management/screens/product_detail_screen.dart';
 import 'package:flutter_pharmacy_management/screens/products_screen.dart';
 import 'package:flutter_pharmacy_management/screens/sales_screen.dart';
-import 'package:flutter_pharmacy_management/screens/sell_screen.dart';
 import 'package:flutter_pharmacy_management/screens/stock_screen.dart';
+import 'package:flutter_pharmacy_management/screens/thermal_receipt_screen.dart';
 import 'package:flutter_pharmacy_management/screens/transfer_screen.dart';
 import 'package:flutter_pharmacy_management/services/supabase_service.dart';
 import 'package:flutter_pharmacy_management/widgets/app_button.dart';
@@ -238,16 +238,23 @@ void main() {
     expect(find.text('New Stock Arrival'), findsOneWidget);
   });
 
-  testWidgets('Sell with a long product name at 360px has no overflow', (
-    tester,
-  ) async {
+  testWidgets('Thermal receipt at 360px has no overflow', (tester) async {
+    const invoice = Invoice(
+      id: 'i1',
+      invoiceNumber: 'INV-20261207-0001',
+      shopId: 's1',
+      total: 1400,
+      discountRs: 100,
+      soldBy: 'Ali Zain Anwar',
+    );
     await pumpAt(
       tester,
-      SellScreen(product: longProduct),
+      const Scaffold(body: ThermalReceiptScreen(invoice: invoice)),
       width: 360,
       height: 800,
     );
-    expect(find.text('Record a Sale'), findsOneWidget);
+    expect(find.text('Thermal Receipt'), findsOneWidget);
+    expect(find.text('INV-20261207-0001'), findsOneWidget);
   });
 
   testWidgets('Transfer form at 360px has no overflow', (tester) async {

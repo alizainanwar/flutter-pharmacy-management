@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'auth_controller.dart';
 import 'shop_controller.dart';
 
 /// Which main section the sidebar shows: Dashboard, Products,
@@ -36,6 +37,33 @@ class NavController extends GetxController {
   /// Index of Approvals — only the admin ever sees it.
   static const approvalsIndex = 9;
 
+  /// Sections a staff user may never open: Reports, Transfers,
+  /// Invoices and Approvals. Staff only view products and stock
+  /// (Dashboard, Products, Stock, Sales history, Purchases,
+  /// Shops list). Manager and admin see everything except
+  /// Approvals, which stays admin-only.
+  static const staffRestrictedIndices = {6, 7, 8, 9};
+
+  /// True when the current user is staff and [index] is one of
+  /// the sections staff may not open.
+  bool isRestrictedForStaff(int index) =>
+      AuthController.currentIsStaff &&
+      staffRestrictedIndices.contains(index);
+
+  /// True when the current user may open [index]: staff are
+  /// blocked from their restricted set, and Approvals is
+  /// admin-only (when an AuthController is registered — in
+  /// tests without one, the screen itself falls back to the
+  /// dashboard for non-admins).
+  bool canOpen(int index) {
+    if (index == approvalsIndex &&
+        Get.isRegistered<AuthController>() &&
+        !AuthController.currentIsAdmin) {
+      return false;
+    }
+    return !isRestrictedForStaff(index);
+  }
+
   final selectedIndex = 0.obs;
 
   /// Back history: section indices visited before the current
@@ -47,17 +75,27 @@ class NavController extends GetxController {
   /// True when there is a previous section to go back to.
   bool get canGoBack => history.isNotEmpty;
 
-  /// Go back to the previous section, if any. Returns true
-  /// when a back step happened, false on the first section
-  /// (Dashboard) where back may close the app as normal.
+  /// Go back to the previous section, if any. Restricted
+  /// sections are skipped on the way back, so a staff user
+  /// can never land on one through history either. Returns
+  /// true when a back step happened, false on the first
+  /// section (Dashboard) where back may close the app.
   bool goBack() {
-    if (history.isEmpty) return false;
-    _show(history.removeLast());
-    return true;
+    while (history.isNotEmpty) {
+      final previous = history.removeLast();
+      if (canOpen(previous)) {
+        _show(previous);
+        return true;
+      }
+    }
+    return false;
   }
 
   void select(int index) {
     if (index >= 0 && index < labels.length) {
+      // A restricted section redirects to the Dashboard
+      // instead of opening — even when asked programmatically.
+      if (!canOpen(index)) index = 0;
       if (index == selectedIndex.value) {
         // Same section again: no history entry, but still
         // refresh (e.g. re-tapping Shops re-fetches the list).

@@ -132,10 +132,34 @@ class AppSidebar extends StatelessWidget {
           Expanded(
             child: Obx(() {
               final selected = nav.selectedIndex.value;
-              final groups = [
+              final isStaff = auth.isStaff;
+              // Staff never see Transfers, Invoices, Reports or
+              // Approvals in the menu — the nav guard redirects
+              // them even if they are asked for programmatically.
+              List<({String title, List<int> items})> visibleGroups(
+                List<({String title, List<int> items})> all,
+              ) {
+                if (!isStaff) return all;
+                return all
+                    .map(
+                      (g) => (
+                        title: g.title,
+                        items: g.items
+                            .where(
+                              (i) => !NavController.staffRestrictedIndices
+                                  .contains(i),
+                            )
+                            .toList(),
+                      ),
+                    )
+                    .where((g) => g.items.isNotEmpty)
+                    .toList();
+              }
+
+              final groups = visibleGroups([
                 ..._groups,
                 if (auth.isAdmin) _adminGroup,
-              ];
+              ]);
               return ListView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,

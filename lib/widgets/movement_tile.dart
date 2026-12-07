@@ -38,6 +38,10 @@ class MovementTile extends StatelessWidget {
       'Rs ${movement.price.toStringAsFixed(0)} each',
       if (movement.supplier.isNotEmpty) 'Supplier: ${movement.supplier}',
       if (movement.soldBy.isNotEmpty) 'Sold by ${movement.soldBy}',
+      if (movement.batchNo.isNotEmpty) 'Batch: ${movement.batchNo}',
+      if (movement.packSize.isNotEmpty) 'Pack: ${movement.packSize}',
+      if (movement.expiryDate != null)
+        'Expiry: ${_dateLabel(movement.expiryDate)}',
       if (movement.note.isNotEmpty) movement.note,
     ];
 
