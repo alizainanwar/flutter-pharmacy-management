@@ -72,6 +72,35 @@ class Invoice {
   }
 }
 
+/// Invoices matching [query] and, when [date] is set, created
+/// on that day only — so the owner can see what went to whom
+/// on one day. The query matches the invoice number or the
+/// shop's name (case-insensitive, partial). An empty query
+/// with no date returns everything, in the same order.
+List<Invoice> filterInvoices({
+  required List<Invoice> invoices,
+  required String query,
+  required Map<String, String> shopNames,
+  DateTime? date,
+}) {
+  bool onDay(DateTime? created) {
+    if (date == null) return true;
+    if (created == null) return false;
+    return created.year == date.year &&
+        created.month == date.month &&
+        created.day == date.day;
+  }
+
+  final q = query.trim().toLowerCase();
+  return invoices.where((invoice) {
+    if (!onDay(invoice.createdAt)) return false;
+    if (q.isEmpty) return true;
+    final shop = shopNames[invoice.shopId] ?? '';
+    return invoice.invoiceNumber.toLowerCase().contains(q) ||
+        shop.toLowerCase().contains(q);
+  }).toList();
+}
+
 /// One line on an invoice — a product, a quantity and its price.
 class InvoiceItem {
   final String id;

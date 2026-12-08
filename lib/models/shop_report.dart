@@ -1,8 +1,11 @@
 import 'invoice.dart';
 import 'shop.dart';
 
-/// Which slice of time a per-shop report covers.
-enum ReportPeriod { day, month, year }
+/// Which slice of time a per-shop report covers. `custom` is
+/// one single day picked from the calendar (see [selectedDate]
+/// in [buildShopReports]) — so last year's data can be pulled
+/// up by tapping a date, not just today / this month / this year.
+enum ReportPeriod { day, month, year, custom }
 
 /// One shop's numbers for a period: how much stock (by value)
 /// went to them, how much of that money they paid, and how
@@ -27,12 +30,15 @@ class ShopReportRow {
 /// Build one row per shop that received stock in [period],
 /// from the invoices (their totals and payment status).
 /// Invoices without a date fall outside every period.
+/// With [ReportPeriod.custom], only invoices from
+/// [selectedDate] count (nothing matches when it is null).
 /// Rows come back biggest first.
 List<ShopReportRow> buildShopReports({
   required List<Invoice> invoices,
   required List<Shop> shops,
   required ReportPeriod period,
   required DateTime now,
+  DateTime? selectedDate,
 }) {
   bool inPeriod(DateTime? date) {
     if (date == null) return false;
@@ -45,6 +51,12 @@ List<ShopReportRow> buildShopReports({
         return date.year == now.year && date.month == now.month;
       case ReportPeriod.year:
         return date.year == now.year;
+      case ReportPeriod.custom:
+        final picked = selectedDate;
+        if (picked == null) return false;
+        return date.year == picked.year &&
+            date.month == picked.month &&
+            date.day == picked.day;
     }
   }
 

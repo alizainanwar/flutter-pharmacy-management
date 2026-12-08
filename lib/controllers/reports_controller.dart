@@ -6,13 +6,30 @@ import 'transfer_controller.dart';
 
 /// Per-shop reports: how much stock went to each shop, how
 /// much they paid and how much is still pending, for today,
-/// this month or this year. The aggregation itself is the pure
+/// this month, this year — or one single day picked from the
+/// calendar. The aggregation itself is the pure
 /// [buildShopReports] helper; this controller only holds the
-/// picked period and feeds it the live invoices and shops.
+/// picked period/date and feeds it the live invoices and shops.
 class ReportsController extends GetxController {
   final period = ReportPeriod.month.obs;
 
-  void selectPeriod(ReportPeriod value) => period.value = value;
+  /// The calendar day picked for [ReportPeriod.custom], or
+  /// null when one of the preset periods is active.
+  final selectedDate = Rxn<DateTime>();
+
+  /// Back to a preset period — the picked date is dropped.
+  void selectPeriod(ReportPeriod value) {
+    selectedDate.value = null;
+    period.value = value;
+  }
+
+  /// Show one day's report: the date is stored at midnight
+  /// (time of day never matters for a report) and the period
+  /// switches to custom.
+  void selectDate(DateTime date) {
+    selectedDate.value = DateTime(date.year, date.month, date.day);
+    period.value = ReportPeriod.custom;
+  }
 
   List<ShopReportRow> get rows {
     if (!Get.isRegistered<TransferController>() ||
@@ -24,6 +41,7 @@ class ReportsController extends GetxController {
       shops: Get.find<ShopController>().shops.toList(),
       period: period.value,
       now: DateTime.now(),
+      selectedDate: selectedDate.value,
     );
   }
 }

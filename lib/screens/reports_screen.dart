@@ -5,6 +5,7 @@ import '../controllers/inventory_controller.dart';
 import '../controllers/reports_controller.dart';
 import '../models/shop_report.dart';
 import '../theme/app_theme.dart';
+import '../widgets/date_filter_chip.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/section_panel.dart';
 
@@ -28,6 +29,7 @@ class ReportsScreen extends StatelessWidget {
       final todayMoves = inventory.todaysMovements;
       // Read the observables first, then pass plain values down.
       final period = reports.period.value;
+      final pickedDate = reports.selectedDate.value;
       final rows = reports.rows;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,14 +106,36 @@ class ReportsScreen extends StatelessWidget {
                     onTap: () =>
                         reports.selectPeriod(ReportPeriod.year),
                   ),
+                  DateFilterChip(
+                    selectedDate: pickedDate,
+                    selected: period == ReportPeriod.custom,
+                    onDatePicked: (date) => reports.selectDate(date),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
+              if (period == ReportPeriod.custom && pickedDate != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    'Showing ${formatDayLabel(pickedDate)} — tap Today, '
+                    'This month or This year to go back.',
+                    style: const TextStyle(
+                      color: AppTheme.muted,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
               if (rows.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.store_outlined,
-                  title: 'No transfers in this period',
-                  subtitle: 'Transfer stock to a shop and it shows up here.',
+                  title: period == ReportPeriod.custom
+                      ? 'No transfers on this date'
+                      : 'No transfers in this period',
+                  subtitle: period == ReportPeriod.custom
+                      ? 'Pick another date from the calendar, or go back '
+                          'to Today, This month or This year.'
+                      : 'Transfer stock to a shop and it shows up here.',
                   accent: AppTheme.cardTeal,
                 )
               else

@@ -8,6 +8,7 @@ import '../models/shop.dart';
 import '../services/supabase_service.dart';
 import 'auth_controller.dart';
 import 'inventory_controller.dart';
+import 'shop_controller.dart';
 
 /// Invoice number for a transfer: INV-<date>-<sequence>, e.g.
 /// INV-20261206-0003 for the 3rd invoice of 6 Dec 2026.
@@ -63,6 +64,32 @@ class TransferController extends GetxController {
   final invoices = <Invoice>[].obs;
   final isLoading = false.obs;
   final errorMessage = RxnString();
+
+  /// Live search text from the Invoices screen (invoice
+  /// number or shop name) and the calendar day picked there.
+  final invoiceSearchQuery = ''.obs;
+  final invoiceDate = Rxn<DateTime>();
+
+  /// Invoices matching the search and the picked day; everything
+  /// when neither filter is set. Shop names come from the
+  /// ShopController when it is registered.
+  List<Invoice> get filteredInvoices {
+    final names = Get.isRegistered<ShopController>()
+        ? {
+            for (final s in Get.find<ShopController>().shops.toList())
+              s.id: s.name,
+          }
+        : <String, String>{};
+    return filterInvoices(
+      invoices: invoices.toList(),
+      query: invoiceSearchQuery.value,
+      shopNames: names,
+      date: invoiceDate.value,
+    );
+  }
+
+  /// Drop the picked day (the search text is left alone).
+  void clearInvoiceDate() => invoiceDate.value = null;
 
   /// The shop picked on the transfer form.
   final selectedShopId = RxnString();
