@@ -5,10 +5,10 @@ import 'auth_controller.dart';
 import 'shop_controller.dart';
 
 /// Which main section the sidebar shows: Dashboard, Medicines,
-/// Sales, Purchases, Shops, Reports, Transfers, Invoices
-/// or Approvals (admin only). Products and Stock used to be
-/// two screens, but they showed the same list — now there is
-/// just one Medicines screen.
+/// Sales, Purchases, Shops, Reports, Transfers, Invoices,
+/// Approvals (admin only), Suppliers or Purchase Order.
+/// Products and Stock used to be two screens, but they showed
+/// the same list — now there is just one Medicines screen.
 class NavController extends GetxController {
   static const labels = [
     'Dashboard',
@@ -20,6 +20,8 @@ class NavController extends GetxController {
     'Transfers',
     'Invoices',
     'Approvals',
+    'Suppliers',
+    'Purchase Order',
   ];
 
   static const icons = [
@@ -32,17 +34,20 @@ class NavController extends GetxController {
     Icons.swap_horiz,
     Icons.receipt_long,
     Icons.how_to_reg,
+    Icons.business,
+    Icons.shopping_bag,
   ];
 
   /// Index of Approvals — only the admin ever sees it.
   static const approvalsIndex = 8;
 
   /// Sections a staff user may never open: Reports, Transfers,
-  /// Invoices and Approvals. Staff only view products and stock
-  /// (Dashboard, Medicines, Sales history, Purchases,
-  /// Shops list). Manager and admin see everything except
-  /// Approvals, which stays admin-only.
-  static const staffRestrictedIndices = {5, 6, 7, 8};
+  /// Invoices, Approvals and Purchase Order. Staff only view
+  /// products and stock (Dashboard, Medicines, Sales history,
+  /// Purchases, Shops list, Suppliers history). Manager and
+  /// admin see everything except Approvals, which stays
+  /// admin-only.
+  static const staffRestrictedIndices = {5, 6, 7, 8, 10};
 
   /// True when the current user is staff and [index] is one of
   /// the sections staff may not open.

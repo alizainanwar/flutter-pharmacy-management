@@ -14,11 +14,12 @@ class AppSidebar extends StatelessWidget {
   const AppSidebar({super.key});
 
   /// Menu groups: section header + the NavController indices
-  /// that belong to it. Transfers and Invoices sit under BUSINESS;
-  /// Approvals has its own ADMIN group and only shows for the admin.
+  /// that belong to it. Transfers, Invoices, Suppliers and
+  /// Purchase Order sit under BUSINESS; Approvals has its own
+  /// ADMIN group and only shows for the admin.
   static const _groups = <({String title, List<int> items})>[
     (title: 'MAIN', items: [0, 1]),
-    (title: 'BUSINESS', items: [2, 3, 4, 6, 7]),
+    (title: 'BUSINESS', items: [2, 3, 4, 6, 7, 9, 10]),
     (title: 'INSIGHTS', items: [5]),
   ];
 
@@ -65,16 +66,20 @@ class AppSidebar extends StatelessWidget {
                 size: 20,
               ),
               const SizedBox(width: 12),
-              Text(
-                NavController.labels[index],
-                style: TextStyle(
-                  color: active
-                      ? AppTheme.sidebarActiveText
-                      : AppTheme.sidebarText,
-                  fontSize: 15,
-                  fontWeight: active
-                      ? FontWeight.w700
-                      : FontWeight.w500,
+              Expanded(
+                child: Text(
+                  NavController.labels[index],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: active
+                        ? AppTheme.sidebarActiveText
+                        : AppTheme.sidebarText,
+                    fontSize: 15,
+                    fontWeight: active
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -133,9 +138,10 @@ class AppSidebar extends StatelessWidget {
             child: Obx(() {
               final selected = nav.selectedIndex.value;
               final isStaff = auth.isStaff;
-              // Staff never see Transfers, Invoices, Reports or
-              // Approvals in the menu — the nav guard redirects
-              // them even if they are asked for programmatically.
+              // Staff never see Transfers, Invoices, Reports,
+              // Approvals or Purchase Order in the menu — the nav
+              // guard redirects them even if they are asked for
+              // programmatically.
               List<({String title, List<int> items})> visibleGroups(
                 List<({String title, List<int> items})> all,
               ) {

@@ -84,14 +84,19 @@ void main() {
 
   group('merged Medicines nav', () {
     test('one screen: no Stock entry, sidebar says Medicines', () {
-      expect(NavController.labels.length, 9);
+      // Day 5 added Suppliers (9) and Purchase Order (10).
+      expect(NavController.labels.length, 11);
       expect(NavController.labels, isNot(contains('Stock')));
       expect(NavController.labels[1], 'Medicines');
       expect(NavController.labels[2], 'Sales');
       expect(NavController.labels[4], 'Shops');
       expect(NavController.labels[6], 'Transfers');
+      expect(NavController.labels[9], 'Suppliers');
+      expect(NavController.labels[10], 'Purchase Order');
       expect(NavController.approvalsIndex, 8);
-      expect(NavController.staffRestrictedIndices, {5, 6, 7, 8});
+      // Day 5: Purchase Order is staff-restricted too (it writes
+      // stock); Suppliers history stays open to staff.
+      expect(NavController.staffRestrictedIndices, {5, 6, 7, 8, 10});
     });
 
     test('staff can open Medicines but not Reports/Transfers', () {

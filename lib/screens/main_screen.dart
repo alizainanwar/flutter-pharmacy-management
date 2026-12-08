@@ -10,10 +10,12 @@ import 'admin_approvals_screen.dart';
 import 'home_screen.dart';
 import 'invoices_screen.dart';
 import 'products_screen.dart';
+import 'purchase_order_screen.dart';
 import 'purchases_screen.dart';
 import 'reports_screen.dart';
 import 'sales_screen.dart';
 import 'shops_screen.dart';
+import 'suppliers_screen.dart';
 import 'transfer_screen.dart';
 
 /// Main screen: the sidebar shell with a content switcher.
@@ -48,6 +50,10 @@ class MainScreen extends StatelessWidget {
         return isAdmin
             ? const AdminApprovalsScreen()
             : const HomeScreen();
+      case 9:
+        return const SuppliersScreen();
+      case 10:
+        return const PurchaseOrderScreen();
       case 0:
       default:
         return const HomeScreen();
