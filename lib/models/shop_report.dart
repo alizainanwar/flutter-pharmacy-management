@@ -7,6 +7,36 @@ import 'shop.dart';
 /// up by tapping a date, not just today / this month / this year.
 enum ReportPeriod { day, month, year, custom }
 
+/// True when [date] falls inside [period] (measured against
+/// [now] for the preset periods, or [selectedDate] for custom).
+/// A null date is never inside any period; custom with no
+/// picked date matches nothing. Shared by the per-shop rows
+/// and the item-level detail, so both agree on the period.
+bool dateInReportPeriod(
+  DateTime? date,
+  ReportPeriod period,
+  DateTime now, [
+  DateTime? selectedDate,
+]) {
+  if (date == null) return false;
+  switch (period) {
+    case ReportPeriod.day:
+      return date.year == now.year &&
+          date.month == now.month &&
+          date.day == now.day;
+    case ReportPeriod.month:
+      return date.year == now.year && date.month == now.month;
+    case ReportPeriod.year:
+      return date.year == now.year;
+    case ReportPeriod.custom:
+      final picked = selectedDate;
+      if (picked == null) return false;
+      return date.year == picked.year &&
+          date.month == picked.month &&
+          date.day == picked.day;
+  }
+}
+
 /// One shop's numbers for a period: how much stock (by value)
 /// went to them, how much of that money they paid, and how
 /// much is still pending. Pure data — no Supabase, so the
@@ -40,32 +70,14 @@ List<ShopReportRow> buildShopReports({
   required DateTime now,
   DateTime? selectedDate,
 }) {
-  bool inPeriod(DateTime? date) {
-    if (date == null) return false;
-    switch (period) {
-      case ReportPeriod.day:
-        return date.year == now.year &&
-            date.month == now.month &&
-            date.day == now.day;
-      case ReportPeriod.month:
-        return date.year == now.year && date.month == now.month;
-      case ReportPeriod.year:
-        return date.year == now.year;
-      case ReportPeriod.custom:
-        final picked = selectedDate;
-        if (picked == null) return false;
-        return date.year == picked.year &&
-            date.month == picked.month &&
-            date.day == picked.day;
-    }
-  }
-
   final names = {for (final s in shops) s.id: s.name};
   final totals = <String, double>{};
   final paidTotals = <String, double>{};
   final pendingTotals = <String, double>{};
   for (final invoice in invoices) {
-    if (!inPeriod(invoice.createdAt)) continue;
+    if (!dateInReportPeriod(invoice.createdAt, period, now, selectedDate)) {
+      continue;
+    }
     totals[invoice.shopId] =
         (totals[invoice.shopId] ?? 0) + invoice.total;
     if (invoice.isPendingPayment) {

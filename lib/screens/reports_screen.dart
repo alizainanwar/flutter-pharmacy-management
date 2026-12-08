@@ -4,10 +4,13 @@ import 'package:get/get.dart';
 import '../controllers/inventory_controller.dart';
 import '../controllers/reports_controller.dart';
 import '../models/shop_report.dart';
+import '../models/stock_movement.dart';
+import '../models/supplier_summary.dart';
 import '../theme/app_theme.dart';
 import '../widgets/date_filter_chip.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/section_panel.dart';
+import 'shop_report_detail_screen.dart';
 
 /// Reports: the key numbers from the real inventory data, plus
 /// a per-shop view — for today, this month or this year, how
@@ -31,6 +34,11 @@ class ReportsScreen extends StatelessWidget {
       final period = reports.period.value;
       final pickedDate = reports.selectedDate.value;
       final rows = reports.rows;
+      final productNames = {
+        for (final p in inventory.products.toList()) p.id: p.name,
+      };
+      final purchaseSummaries = reports.purchaseSummaries;
+      final expandedSupplier = reports.expandedPurchaseSupplier.value;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -140,7 +148,47 @@ class ReportsScreen extends StatelessWidget {
                 )
               else
                 for (final row in rows)
-                  _shopRow(row),
+                  _shopRow(
+                    row,
+                    () => Get.to(
+                      () => ShopReportDetailScreen(
+                        shopId: row.shopId,
+                        shopName: row.shopName,
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SectionPanel(
+            title: 'Purchases Report',
+            icon: Icons.shopping_bag,
+            headerColor: AppTheme.cardGreen,
+            emptyText: period == ReportPeriod.custom
+                ? 'No purchases on this date'
+                : 'No purchases in this period',
+            children: [
+              if (period == ReportPeriod.custom &&
+                  pickedDate != null &&
+                  purchaseSummaries.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    'Showing ${formatDayLabel(pickedDate)}.',
+                    style: const TextStyle(
+                      color: AppTheme.muted,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              for (final summary in purchaseSummaries)
+                _supplierRow(
+                  summary,
+                  reports.purchasesFor(summary.name),
+                  productNames,
+                  expandedSupplier == summary.name,
+                  () => reports.togglePurchaseSupplier(summary.name),
+                ),
             ],
           ),
         ],
@@ -171,47 +219,165 @@ class ReportsScreen extends StatelessWidget {
   }
 
   /// One shop's numbers: stock sent (by value), paid and pending.
-  Widget _shopRow(ShopReportRow row) {
+  /// Tapping the card opens what actually went to that shop in
+  /// this period — product, quantity, date and amount per item.
+  Widget _shopRow(ShopReportRow row, VoidCallback onTap) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: AppTheme.pastel(AppTheme.cardTeal),
-        borderRadius: BorderRadius.circular(AppTheme.radius),
-      ),
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            row.shopName,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppTheme.ink,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: AppTheme.pastel(AppTheme.cardTeal),
+            borderRadius: BorderRadius.circular(AppTheme.radius),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppTheme.radius),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          row.shopName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppTheme.ink,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: AppTheme.muted,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  _amountLine(
+                    'Stock sent',
+                    'Rs ${row.stockValue.toStringAsFixed(0)}',
+                    AppTheme.ink,
+                  ),
+                  const SizedBox(height: 4),
+                  _amountLine(
+                    'Paid',
+                    'Rs ${row.paid.toStringAsFixed(0)}',
+                    AppTheme.cardGreen,
+                  ),
+                  const SizedBox(height: 4),
+                  _amountLine(
+                    'Pending',
+                    'Rs ${row.pending.toStringAsFixed(0)}',
+                    AppTheme.amber,
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 8),
-          _amountLine(
-            'Stock sent',
-            'Rs ${row.stockValue.toStringAsFixed(0)}',
-            AppTheme.ink,
-          ),
-          const SizedBox(height: 4),
-          _amountLine(
-            'Paid',
-            'Rs ${row.paid.toStringAsFixed(0)}',
-            AppTheme.cardGreen,
-          ),
-          const SizedBox(height: 4),
-          _amountLine(
-            'Pending',
-            'Rs ${row.pending.toStringAsFixed(0)}',
-            AppTheme.amber,
-          ),
-        ],
+        ),
       ),
+    );
+  }
+
+  /// One supplier's purchases in this period: tapping the row
+  /// expands it to the items bought from that company —
+  /// product, quantity, date and cost per item.
+  Widget _supplierRow(
+    SupplierSummary summary,
+    List<StockMovement> items,
+    Map<String, String> productNames,
+    bool expanded,
+    VoidCallback onToggle,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: onToggle,
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.business,
+                  size: 16,
+                  color: AppTheme.muted,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        summary.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.ink,
+                        ),
+                      ),
+                      Text(
+                        '${summary.purchaseCount} purchases'
+                        ' • ${summary.totalQuantity} pcs',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Rs ${summary.totalSpent.toStringAsFixed(0)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.ink,
+                    ),
+                  ),
+                ),
+                Icon(
+                  expanded ? Icons.expand_less : Icons.expand_more,
+                  color: AppTheme.muted,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (expanded)
+          ...items.map((m) {
+            final parts = <String>[
+              productNames[m.productId] ?? 'Medicine',
+              '${m.quantity} pcs',
+            ];
+            final date = m.createdAt;
+            if (date != null) parts.add(formatDayLabel(date));
+            if (m.batchNo.isNotEmpty) parts.add('Batch ${m.batchNo}');
+            return Padding(
+              padding: const EdgeInsets.only(left: 24),
+              child: PanelRow(
+                label: parts.join(' • '),
+                amount: 'Rs ${(m.price * m.quantity).toStringAsFixed(0)}',
+                icon: Icons.add_circle_outline,
+              ),
+            );
+          }),
+      ],
     );
   }
 
