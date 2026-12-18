@@ -1,8 +1,8 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=/home/hatch/workspace/tools/flutter-3.50.1/flutter"
-export "FLUTTER_APPLICATION_PATH=/home/hatch/workspace/github/flutter-pharmacy-management"
-export "FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH=/home/hatch/workspace/github/flutter-pharmacy-management/macos/Flutter/ephemeral/Packages/.packages/FlutterFramework"
+export "FLUTTER_ROOT=C:\flutter"
+export "FLUTTER_APPLICATION_PATH=D:\flutter_project\flutter-pharmacy-management"
+export "FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH=D:\flutter_project\flutter-pharmacy-management\macos\Flutter\ephemeral\Packages\.packages\FlutterFramework"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_BUILD_DIR=build"
 export "FLUTTER_BUILD_NAME=1.0.0"
