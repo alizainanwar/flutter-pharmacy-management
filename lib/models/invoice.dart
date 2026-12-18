@@ -1,9 +1,10 @@
 /// An invoice for stock sent from the central store to a shop.
 ///
-/// `paymentStatus` is 'paid' or 'pending'. The invoices table has
-/// no payment_status column yet (Day 4 adds it with Mark Paid), so
-/// every invoice reads as pending until then — correct, since no
-/// invoice can be marked paid yet.
+/// `paymentStatus` is 'paid' or 'pending' (default 'pending'):
+/// whether the shop has paid for this delivery yet.
+/// `discountRs` is the discount given to the shop in rupees —
+/// a fixed amount, never a percentage — and `total` is already
+/// the discounted total (subtotal minus discount).
 class Invoice {
   final String id;
   final String invoiceNumber;
@@ -12,6 +13,7 @@ class Invoice {
   final String soldBy;
   final DateTime? createdAt;
   final String paymentStatus;
+  final double discountRs;
 
   const Invoice({
     required this.id,
@@ -21,10 +23,26 @@ class Invoice {
     this.soldBy = '',
     this.createdAt,
     this.paymentStatus = 'pending',
+    this.discountRs = 0,
   });
 
   /// True while the shop still owes the money.
   bool get isPendingPayment => paymentStatus != 'paid';
+
+  /// The total before the discount was taken off.
+  double get subtotal => total + discountRs;
+
+  /// Copy with a new payment status (used after Mark Paid).
+  Invoice copyWith({String? paymentStatus}) => Invoice(
+    id: id,
+    invoiceNumber: invoiceNumber,
+    shopId: shopId,
+    total: total,
+    soldBy: soldBy,
+    createdAt: createdAt,
+    paymentStatus: paymentStatus ?? this.paymentStatus,
+    discountRs: discountRs,
+  );
 
   factory Invoice.fromMap(Map<String, dynamic> map) {
     final created = map['created_at'];
@@ -36,6 +54,7 @@ class Invoice {
       soldBy: map['sold_by'] as String? ?? '',
       createdAt: created == null ? null : DateTime.tryParse(created.toString()),
       paymentStatus: map['payment_status'] as String? ?? 'pending',
+      discountRs: (map['discount_rs'] as num?)?.toDouble() ?? 0,
     );
   }
 
@@ -47,8 +66,39 @@ class Invoice {
       'total': total,
       'sold_by': soldBy,
       'created_at': createdAt?.toIso8601String(),
+      'payment_status': paymentStatus,
+      'discount_rs': discountRs,
     };
   }
+}
+
+/// Invoices matching [query] and, when [date] is set, created
+/// on that day only — so the owner can see what went to whom
+/// on one day. The query matches the invoice number or the
+/// shop's name (case-insensitive, partial). An empty query
+/// with no date returns everything, in the same order.
+List<Invoice> filterInvoices({
+  required List<Invoice> invoices,
+  required String query,
+  required Map<String, String> shopNames,
+  DateTime? date,
+}) {
+  bool onDay(DateTime? created) {
+    if (date == null) return true;
+    if (created == null) return false;
+    return created.year == date.year &&
+        created.month == date.month &&
+        created.day == date.day;
+  }
+
+  final q = query.trim().toLowerCase();
+  return invoices.where((invoice) {
+    if (!onDay(invoice.createdAt)) return false;
+    if (q.isEmpty) return true;
+    final shop = shopNames[invoice.shopId] ?? '';
+    return invoice.invoiceNumber.toLowerCase().contains(q) ||
+        shop.toLowerCase().contains(q);
+  }).toList();
 }
 
 /// One line on an invoice — a product, a quantity and its price.

@@ -124,16 +124,20 @@ class ProductTile extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(
-            onPressed: onEdit,
-            tooltip: 'Edit product',
-            icon: const Icon(
-              Icons.edit_outlined,
-              color: AppTheme.primary,
-              size: 22,
+          // The pencil only shows when an edit action is given —
+          // staff see no edit button at all.
+          if (onEdit != null) ...[
+            IconButton(
+              onPressed: onEdit,
+              tooltip: 'Edit product',
+              icon: const Icon(
+                Icons.edit_outlined,
+                color: AppTheme.primary,
+                size: 22,
+              ),
             ),
-          ),
-          const SizedBox(width: 6),
+            const SizedBox(width: 6),
+          ],
         ],
       ),
     );

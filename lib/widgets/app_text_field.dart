@@ -31,25 +31,41 @@ class AppTextField extends StatelessWidget {
       obscureText: obscureText,
       keyboardType: keyboardType,
       onChanged: onChanged,
+      style: TextStyle(
+        color: AppTheme.ink,
+      ),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
+        labelStyle: const TextStyle(
+          color: AppTheme.muted,
+        ),
+        hintStyle: const TextStyle(
+          color: AppTheme.muted,
+        ),
         prefixIcon: icon == null
             ? null
-            : Icon(icon, color: AppTheme.muted),
+            : Icon(
+                icon,
+                color: AppTheme.muted,
+              ),
         filled: true,
         fillColor: AppTheme.background,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppTheme.radius),
-          borderSide: const BorderSide(color: AppTheme.border),
+          borderSide: const BorderSide(
+            color: AppTheme.border,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppTheme.radius),
-          borderSide: const BorderSide(color: AppTheme.border),
+          borderSide: const BorderSide(
+            color: AppTheme.border,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppTheme.radius),
-          borderSide: const BorderSide(
+          borderSide: BorderSide(
             color: AppTheme.primary,
             width: 1.5,
           ),

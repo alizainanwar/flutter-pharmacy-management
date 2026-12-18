@@ -13,10 +13,14 @@ String _dateLabel(DateTime? date) {
 /// One row of a product's stock history: stock-in, sale or transfer.
 /// Teacher-style card: white with a very light tint, rounded
 /// corners, and a colored icon in a colored rounded square.
+/// When [onEdit] is given, a pencil shows under the date — the
+/// detail screen passes it only for stock-in rows (and never
+/// for staff), so old stock entries can be corrected.
 class MovementTile extends StatelessWidget {
   final StockMovement movement;
+  final VoidCallback? onEdit;
 
-  const MovementTile({super.key, required this.movement});
+  const MovementTile({super.key, required this.movement, this.onEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +42,10 @@ class MovementTile extends StatelessWidget {
       'Rs ${movement.price.toStringAsFixed(0)} each',
       if (movement.supplier.isNotEmpty) 'Supplier: ${movement.supplier}',
       if (movement.soldBy.isNotEmpty) 'Sold by ${movement.soldBy}',
+      if (movement.batchNo.isNotEmpty) 'Batch: ${movement.batchNo}',
+      if (movement.packSize.isNotEmpty) 'Pack: ${movement.packSize}',
+      if (movement.expiryDate != null)
+        'Expiry: ${_dateLabel(movement.expiryDate)}',
       if (movement.note.isNotEmpty) movement.note,
     ];
 
@@ -86,9 +94,30 @@ class MovementTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              _dateLabel(movement.createdAt),
-              style: const TextStyle(color: AppTheme.muted, fontSize: 13),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  _dateLabel(movement.createdAt),
+                  style: const TextStyle(
+                    color: AppTheme.muted,
+                    fontSize: 13,
+                  ),
+                ),
+                if (onEdit != null)
+                  IconButton(
+                    onPressed: onEdit,
+                    tooltip: 'Edit stock entry',
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      color: AppTheme.primary,
+                      size: 20,
+                    ),
+                  ),
+              ],
             ),
           ],
         ),

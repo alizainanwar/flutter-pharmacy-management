@@ -91,9 +91,9 @@ void main() {
     });
 
     test('select pushes the current section, goBack pops to it', () {
-      nav.select(1); // Products
+      nav.select(1); // Medicines
       expect(nav.canGoBack, isTrue);
-      nav.select(2); // Stock
+      nav.select(2); // Sales
       expect(nav.selectedIndex.value, 2);
       expect(nav.goBack(), isTrue);
       expect(nav.selectedIndex.value, 1);
@@ -105,15 +105,15 @@ void main() {
     });
 
     test('selecting the same section twice pushes no history', () {
-      nav.select(5); // Shops
+      nav.select(4); // Shops
       expect(nav.history.length, 1);
-      nav.select(5); // again — refresh only, no new entry
+      nav.select(4); // again — refresh only, no new entry
       expect(nav.history.length, 1);
       expect(nav.goBack(), isTrue);
       expect(nav.selectedIndex.value, 0);
     });
 
-    testWidgets('back arrow appears on Products, hidden on Dashboard', (
+    testWidgets('back arrow appears on Medicines, hidden on Dashboard', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -122,7 +122,7 @@ void main() {
       await tester.pump();
       // Dashboard: no back arrow, but the sidebar toggle is there.
       expect(find.byIcon(Icons.arrow_back), findsNothing);
-      nav.select(1); // Products
+      nav.select(1); // Medicines
       await tester.pump();
       expect(find.byIcon(Icons.arrow_back), findsOneWidget);
       // Tapping it goes back to the Dashboard.

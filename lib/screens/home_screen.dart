@@ -58,6 +58,13 @@ class HomeScreen extends StatelessWidget {
       final todayOut = todayMoves.where((m) => m.type == 'out').toList();
       final todayIn = todayMoves.where((m) => m.type == 'in').toList();
 
+      final isStaff = auth.isStaff;
+
+      // Quick Access: no open sell any more — the owner only
+      // transfers stock to shops, so the Sell card is gone and
+      // a Transfer card takes its place. Staff only see the
+      // cards they may open (no Transfer, no Add Stock, no
+      // Reports).
       final quickAccess = <Widget>[
         QuickAccessCard(
           title: 'Medicines',
@@ -66,41 +73,46 @@ class HomeScreen extends StatelessWidget {
           accent: AppTheme.primary,
           onTap: () => nav.select(1),
         ),
-        QuickAccessCard(
-          title: 'Add Stock',
-          subtitle: 'New stock arrivals',
-          icon: Icons.inventory_2,
-          accent: AppTheme.cardTeal,
-          onTap: () => nav.select(2),
-        ),
-        QuickAccessCard(
-          title: 'Sell',
-          subtitle: 'Sell a medicine',
-          icon: Icons.point_of_sale,
-          accent: AppTheme.cardBlue,
-          onTap: () => nav.select(1),
-        ),
+        if (!isStaff)
+          QuickAccessCard(
+            title: 'Add Stock',
+            subtitle: 'New stock arrivals',
+            icon: Icons.inventory_2,
+            accent: AppTheme.cardTeal,
+            // There is one Medicines list now — picking a
+            // product there opens its detail with Add Stock.
+            onTap: () => nav.select(1),
+          ),
+        if (!isStaff)
+          QuickAccessCard(
+            title: 'Transfer',
+            subtitle: 'Send stock to a shop',
+            icon: Icons.swap_horiz,
+            accent: AppTheme.cardBlue,
+            onTap: () => nav.select(6),
+          ),
         QuickAccessCard(
           title: 'Shops',
           subtitle: 'Your stores',
           icon: Icons.store,
           accent: AppTheme.cardOrange,
-          onTap: () => nav.select(5),
+          onTap: () => nav.select(4),
         ),
         QuickAccessCard(
           title: 'Sales',
           subtitle: "Today's sales",
           icon: Icons.receipt_long,
           accent: AppTheme.cardPink,
-          onTap: () => nav.select(3),
+          onTap: () => nav.select(2),
         ),
-        QuickAccessCard(
-          title: 'Reports',
-          subtitle: 'Stats & insights',
-          icon: Icons.bar_chart,
-          accent: AppTheme.cardGreen,
-          onTap: () => nav.select(6),
-        ),
+        if (!isStaff)
+          QuickAccessCard(
+            title: 'Reports',
+            subtitle: 'Stats & insights',
+            icon: Icons.bar_chart,
+            accent: AppTheme.cardGreen,
+            onTap: () => nav.select(5),
+          ),
       ];
 
       // The 6 stat cards, compact, for the small row inside
@@ -140,7 +152,7 @@ class HomeScreen extends StatelessWidget {
           icon: Icons.warning_amber_rounded,
           accent: AppTheme.cardOrange,
           subtitle: 'Low stock items',
-          onTap: () => nav.select(2),
+          onTap: () => nav.select(1),
           index: 3,
           compact: true,
         ),

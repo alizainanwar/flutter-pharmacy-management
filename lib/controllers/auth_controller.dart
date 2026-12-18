@@ -43,6 +43,26 @@ class AuthController extends GetxController {
 
   bool get isAdmin => role.value == 'admin';
 
+  bool get isManager => role.value == 'manager';
+
+  /// Staff can only VIEW products and stock — never write.
+  /// A role that has not loaded yet (null) is not treated as
+  /// staff, so the app keeps working while the profile loads.
+  bool get isStaff => role.value == 'staff';
+
+  /// Role check for controllers that run without a widget
+  /// context: true only when an AuthController is registered
+  /// AND its loaded role is staff. Unregistered (tests) or
+  /// not-yet-loaded means "not staff", never a false block.
+  static bool get currentIsStaff =>
+      Get.isRegistered<AuthController>() &&
+      Get.find<AuthController>().isStaff;
+
+  /// Same, for the admin-only Mark Paid action.
+  static bool get currentIsAdmin =>
+      Get.isRegistered<AuthController>() &&
+      Get.find<AuthController>().isAdmin;
+
   bool get isPending =>
       status.value == 'pending' || role.value == 'pending';
 

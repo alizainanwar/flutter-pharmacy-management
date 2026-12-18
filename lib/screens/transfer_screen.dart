@@ -146,6 +146,8 @@ class TransferScreen extends StatelessWidget {
       final selectedShopId = transfer.selectedShopId.value;
       final formVersion = transfer.formVersion;
       final total = transfer.formTotal;
+      final discount = transfer.discountAmount;
+      final payable = transfer.discountedTotal;
       final error = transfer.errorMessage.value;
       final busy = transfer.isLoading.value;
       final shopsLoading = shops.isLoading.value;
@@ -231,11 +233,35 @@ class TransferScreen extends StatelessWidget {
                 onPressed: () => transfer.addLine(),
               ),
               const SizedBox(height: 16),
+              // Discount given to the shop, in rupees — a fixed
+              // amount, never a percentage.
+              PriceField(
+                controller: transfer.discountController,
+                label: 'Discount for the shop (Rs)',
+                onChanged: (_) => transfer.bump(),
+              ),
+              const SizedBox(height: 16),
               SummaryCard(
-                label: 'Transfer total',
+                label: 'Subtotal',
                 amount: 'Rs ${total.toStringAsFixed(0)}',
                 icon: Icons.receipt_long,
                 accent: AppTheme.cardTeal,
+              ),
+              if (discount > 0) ...[
+                const SizedBox(height: 8),
+                SummaryCard(
+                  label: 'Discount',
+                  amount: '− Rs ${discount.toStringAsFixed(0)}',
+                  icon: Icons.money_off_outlined,
+                  accent: AppTheme.cardOrange,
+                ),
+              ],
+              const SizedBox(height: 8),
+              SummaryCard(
+                label: 'Total after discount',
+                amount: 'Rs ${payable.toStringAsFixed(0)}',
+                icon: Icons.attach_money,
+                accent: AppTheme.cardGreen,
               ),
               if (error != null) ...[
                 const SizedBox(height: 12),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../controllers/auth_controller.dart';
 import '../controllers/inventory_controller.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/product_tile.dart';
@@ -18,9 +19,11 @@ class ProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inventory = Get.find<InventoryController>();
+    final auth = Get.find<AuthController>();
     return Obx(() {
       // Read the observables first, then pass plain values down.
       final isLoading = inventory.isLoading.value;
+      final isStaff = auth.isStaff;
       final items = inventory.filteredProducts;
       final hasProducts = inventory.products.isNotEmpty;
       final query = inventory.searchQuery.value.trim();
@@ -70,8 +73,12 @@ class ProductsScreen extends StatelessWidget {
                       inventory.loadMovements();
                       Get.to(() => ProductDetailScreen(product: product));
                     },
-                    onEdit: () =>
-                        Get.to(() => EditProductScreen(product: product)),
+                    // Staff only view — no edit pencil for them.
+                    onEdit: isStaff
+                        ? null
+                        : () => Get.to(
+                            () => EditProductScreen(product: product),
+                          ),
                   );
                 },
               ),
